@@ -124,7 +124,7 @@ def build_og():
     d.text((x, 290), "Junior Web Developer, London", font=font("NotoSans-Medium", 38), fill=WHITE)
     d.text((x, 350), "TypeScript · WebGL · Shopify · React", font=font("NotoSans-Regular", 28), fill=GREY)
     d.text((x, 392), "BSc Computer Science · Full right to work in the UK", font=font("NotoSans-Regular", 28), fill=GREY)
-    d.text((x, 470), "Built Anime4Nerd: 1,000+ users, rated 4.9/5", font=font("NotoSans-Medium", 28), fill=RED)
+    d.text((x, 470), "Built Anime4Nerd: 1,000+ users, rated 5.0/5", font=font("NotoSans-Medium", 28), fill=RED)
 
     img.save(ROOT / "og.png", optimize=True)
 
