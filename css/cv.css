@@ -2,6 +2,8 @@
 .cv-acts { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 860px; margin: 0 auto; padding: 96px 16px 0; }
 .page { max-width: 860px; margin: 20px auto 64px; color: #111; font-size: 15px; line-height: 1.5; padding: clamp(24px, 6vw, 64px); background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 @media (max-width: 600px) { .page { margin: 16px 0 32px; } }
+/* Scaled sheet (js/cv.js adds .fit when the screen is narrower than the paper). */
+.page.fit { width: 860px; max-width: none; padding: 64px; margin: 16px auto 32px; zoom: var(--cv-z, 1); }
 .page .head h1 { margin: 0; font-weight: 900; font-size: 30px; line-height: 1.1; }
 .page .head p { margin: 4px 0 0; }
 .page .cv-links a { text-decoration: none; }
@@ -22,5 +24,5 @@
   @page { size: A4; margin: 14mm; }
   html, body { background: #fff !important; }
   .bar, .cv-acts, .skip, .where { display: none !important; }
-  .page { padding: 0; max-width: none; margin: 0; box-shadow: none; font-size: 10.5pt; }
+  .page, .page.fit { padding: 0; max-width: none; width: auto; margin: 0; box-shadow: none; font-size: 10.5pt; zoom: 1; }
 }
