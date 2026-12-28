@@ -240,10 +240,11 @@ ul, ol { padding: 0; list-style: none; }
 .js .statement[data-words] .w { opacity: calc(.18 + .82 * var(--a, 0)); }
 html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink); }
 .card { background: var(--panel); border: 1px solid var(--line); }
-/* Sticker photo in the hero: Deep cut out with a white outline, fact tags floating around him. */
+/* Sticker photo in the hero: Deep cut out with a white outline. Two fact tags sit in the band above the photo and
+   two in the band below it, so none ever covers him (checked by tags.mjs at 360-2560px). */
 .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 560px); align-items: center; gap: clamp(28px, 4vw, 64px); }
 .hero-name { font-size: clamp(3.4rem, 9.6vw, 10.5rem); }
-.me { position: relative; padding: 64px 0 96px; animation: fade 1.2s var(--ease) .55s both; }
+.me { position: relative; padding: var(--me-t, 76px) 0 var(--me-b, 116px); animation: fade 1.2s var(--ease) .55s both; }
 .sticker { display: block; width: 84%; margin: 0 auto; height: auto; transform: rotate(-2deg); filter: drop-shadow(6px 6px 0 var(--red)); }
 .stickers { position: absolute; inset: 0; pointer-events: none; }
 .stick {
@@ -256,10 +257,10 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @keyframes pop { from { opacity: 0; transform: rotate(var(--r)) scale(.6); } }
 @keyframes bob { from { translate: 0 -5px; } to { translate: 0 6px; } }
 .stick.t1, .stick.t4 { background: var(--red); color: var(--red-ink); box-shadow: 3px 3px 0 var(--fg); }
-.t1 { --r: -7deg; left: -24px; top: 8px; --td: .9s; --bt: 4.6s; }
-.t2 { --r: 6deg; right: -16px; top: 22%; --td: 1s; --bt: 5.4s; --bd: -1.5s; }
-.t3 { --r: -4deg; left: -28px; bottom: 44px; --td: 1.1s; --bt: 5s; --bd: -3s; }
-.t4 { --r: 3deg; right: -12px; bottom: 4px; --td: 1.2s; --bt: 6s; --bd: -2s; }
+.t1 { --r: -6deg; left: -24px; top: 2px; --td: .9s; --bt: 4.6s; }
+.t2 { --r: 5deg; right: -16px; top: 20px; --td: 1s; --bt: 5.4s; --bd: -1.5s; }
+.t3 { --r: -3deg; left: -28px; bottom: 54px; --td: 1.1s; --bt: 5s; --bd: -3s; }
+.t4 { --r: 3deg; right: -12px; bottom: 2px; --td: 1.2s; --bt: 6s; --bd: -2s; }
 .seen .me { animation: none; }
 .seen .stick { animation: bob var(--bt, 5s) ease-in-out var(--bd, 0s) infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .stick, .me { animation: none; } }
@@ -267,7 +268,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @media (max-width: 999px) {
   .hero { min-height: 0; }
   .hero-in { padding-block: 48px 56px; }
-  .t1 { left: 0; top: 4px; } .t2 { right: 0; top: 52px; } .t3 { left: 0; bottom: 52px; } .t4 { right: 0; bottom: 4px; } .me { padding: 76px 0 100px; }
+  .t1, .t3 { left: 0; } .t2, .t4 { right: 0; }
   /* Buttons: two side by side, the email across both, so no button is left alone on a row. */
   .hero-cta { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 14px 16px; }
   .hero-cta > :last-child { grid-column: 1 / -1; }
@@ -278,6 +279,9 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .hero-name { font-size: clamp(3rem, 7.6vw, 5.4rem); }
   .hero-cta .btn { padding-inline: 16px; }
   .hero-proof li > span { font-size: .7rem; }
+  /* Narrow photo column: the two top tags stack instead of sharing a row. */
+  .me { --me-t: 108px; }
+  .t2 { top: 52px; }
 }
 @media (max-width: 599px) {
   .hero-in { grid-template-columns: 1fr; gap: 0; padding-block: 36px 48px; }
@@ -285,7 +289,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .hero-cta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-proof { margin-top: 32px; }
   .hero-proof li > span { font-size: .68rem; letter-spacing: .06em; }
-  .me { width: min(420px, 100%); margin-top: 28px; padding: 64px 0 88px; }
+  .me { width: min(420px, 100%); margin-top: 24px; }
   .sticker { width: 80%; }
 }
 @media (max-width: 359px) { .hero-cta { grid-template-columns: 1fr; } .status { font-size: .68rem; letter-spacing: .05em; } }
