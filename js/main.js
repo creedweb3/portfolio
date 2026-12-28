@@ -16,27 +16,52 @@
       const s = document.createElement("span");
       s.className = "ch";
       s.style.setProperty("--i", i);
-      s.textContent = c;
+      // The closing full stop becomes a red square (styled in CSS); the h1's aria-label keeps the text.
+      if (c === "." && i === text.length - 1) s.classList.add("stop");
+      else s.textContent = c;
       name.append(s);
     });
     name.parentElement.classList.add("split");
   }
 
-  // Mobile menu.
+  // Mobile menu. While it is open, everything outside the header is inert, so Tab and screen readers stay in the menu.
   const nav = document.querySelector(".nav");
   const toggle = nav?.querySelector(".nav-toggle");
+  const header = nav?.closest(".bar, header");
   const setMenu = (open) => {
+    if (!nav) return;
+    const was = nav.classList.contains("is-open");
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "Close" : "Menu";
     document.body.style.overflow = open ? "hidden" : "";
+    for (const el of document.body.children) {
+      if (el === header || el.contains(nav) || el.matches("script")) continue;
+      el.inert = open;
+    }
+    if (open && !was) nav.querySelector("#nav-list a")?.focus({ preventScroll: true });
   };
   toggle?.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
   nav?.addEventListener("click", (e) => { if (e.target.closest("a") && nav.classList.contains("is-open")) setMenu(false); });
   addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && nav?.classList.contains("is-open")) { setMenu(false); toggle.focus(); }
+    if (!nav?.classList.contains("is-open")) return;
+    if (e.key === "Escape") { setMenu(false); toggle.focus(); }
+    // Tab wraps around inside the header (brand, toggle, menu links), like a dialog.
+    if (e.key === "Tab") {
+      const f = [...header.querySelectorAll("a[href], button")].filter((el) => el.getClientRects().length);
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
   matchMedia("(min-width: 861px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+
+  // Tools strip under the hero: a pause button for anyone who can't hover to stop it.
+  const mq = document.querySelector(".marquee");
+  mq?.querySelector(".mq-pause")?.addEventListener("click", (e) => {
+    const on = mq.classList.toggle("paused");
+    e.currentTarget.setAttribute("aria-pressed", String(on));
+  });
 
   // Current section: bottom-left label and nav highlight.
   const whereN = document.querySelector(".where-n");
