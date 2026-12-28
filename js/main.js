@@ -177,10 +177,16 @@
         msg.textContent = "Email copied";
         btn.classList.add("done");
       } catch {
-        msg.textContent = "Copy failed: select the address instead";
+        // No clipboard access: select the address and say which keys copy it, on the button itself.
+        const link = btn.parentElement.querySelector(".mail-link");
+        if (link) getSelection().selectAllChildren(link);
+        const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+        btn.querySelector(".copy-c").textContent = mac ? "Press ⌘C" : "Press Ctrl+C";
+        msg.textContent = `Address selected: press ${mac ? "Command" : "Control"}+C to copy it`;
+        btn.classList.add("fail");
       }
       clearTimeout(btn._t);
-      btn._t = setTimeout(() => { msg.textContent = ""; btn.classList.remove("done"); }, 2000);
+      btn._t = setTimeout(() => { msg.textContent = ""; btn.classList.remove("done", "fail"); }, btn.classList.contains("fail") ? 5000 : 2000);
     });
   });
 
@@ -403,37 +409,30 @@
   let aim = -1, aimTimer = 0;
   let keysOn = true;
   try { keysOn = localStorage.getItem("keys") !== "off"; } catch {}
+  // The hint is the right-hand end of the hero's tools strip (in its own cell, like the pause button
+  // on the left), so it is never laid over other content. Pages without the strip show no hint.
   const keys = document.createElement("div");
   keys.className = "keys"; keys.setAttribute("aria-hidden", "true");
   keys.innerHTML = "<kbd>J</kbd> up <kbd>K</kbd> down · <kbd>C</kbd> copy email";
-  document.body.append(keys);
-  // The hint only shows on the home page's first screen (bottom right, level with the hero's last line),
-  // so it never sits on top of content further down. The section label steps aside at the footer.
-  const hero = document.querySelector(".hero");
+  document.querySelector(".hero .marquee")?.append(keys);
+  // The section label steps aside at the footer.
   const foot = document.querySelector(".foot"), where = document.querySelector(".where");
-  let atFoot = false;
-  const placeKeys = () => {
-    const top = !!hero && scrollY < 40 && hero.getBoundingClientRect().bottom >= innerHeight - 4;
-    keys.classList.toggle("away", !keysOn || atFoot || !top);
-  };
-  if (foot && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { atFoot = e.isIntersecting; placeKeys(); where?.classList.toggle("away", e.isIntersecting); }).observe(foot);
-  let keysQueued = false;
-  addEventListener("scroll", () => { if (!keysQueued) { keysQueued = true; requestAnimationFrame(() => { keysQueued = false; placeKeys(); }); } }, { passive: true });
-  addEventListener("resize", placeKeys);
-  placeKeys();
+  if (foot && where && "IntersectionObserver" in window) new IntersectionObserver(([e]) => where.classList.toggle("away", e.isIntersecting)).observe(foot);
   const footEnd = document.querySelector(".foot-end");
   if (footEnd) {
+    // A switch, so screen readers hear "on/off" once; the visible on/off word is hidden from them.
     const sw = document.createElement("button");
-    sw.type = "button"; sw.className = "keys-toggle";
-    sw.innerHTML = 'Keyboard shortcuts <b></b><span class="sr"> (J up, K down, C copy email)</span>';
-    const show = () => { sw.setAttribute("aria-pressed", String(keysOn)); sw.querySelector("b").textContent = keysOn ? "on" : "off"; placeKeys(); };
+    sw.type = "button"; sw.className = "keys-toggle"; sw.setAttribute("role", "switch");
+    sw.innerHTML = 'Shortcuts <kbd>J</kbd><kbd>K</kbd> sections · <kbd>C</kbd> copy email <b aria-hidden="true"></b>';
+    const show = () => { sw.setAttribute("aria-checked", String(keysOn)); sw.querySelector("b").textContent = keysOn ? "on" : "off"; keys.classList.toggle("away", !keysOn); };
     sw.addEventListener("click", () => { keysOn = !keysOn; try { localStorage.setItem("keys", keysOn ? "on" : "off"); } catch {} show(); });
     show();
     footEnd.prepend(sw);
-  }
+  } else keys.classList.toggle("away", !keysOn);
   addEventListener("keydown", (e) => {
     if (!keysOn || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
-    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable], [role=textbox]")) return;
+    // Not while a link, button, tab or field has focus: those keys may mean something there.
+    if (e.target.closest && e.target.closest("a, button, input, textarea, select, summary, [contenteditable], [role=textbox], [role=radio], [role=tab], [role=switch]")) return;
     const k = e.key.toLowerCase();
     if (k === "c") { copyEmail(); return; }
     if (k !== "j" && k !== "k") return;

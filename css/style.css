@@ -27,6 +27,15 @@
   --sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --ease: cubic-bezier(.16, 1, .3, 1);
+  /* Shared side column: every two-column section (hero, About, Experience, Contact) uses
+     grid-template-columns: minmax(0, 1fr) var(--side) with column-gap var(--side-gap), so right columns line up. */
+  --side: clamp(340px, 34%, 560px);
+  --side-gap: clamp(32px, 4vw, 72px);
+  /* Small text steps: mono meta and labels, captions, secondary reading text, body. */
+  --t-xs: .75rem;
+  --t-sm: .875rem;
+  --t-base: 1rem;
+  --t-md: 1.0625rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -138,19 +147,19 @@ ul, ol { padding: 0; list-style: none; }
 }
 
 /* Current section label: a thin vertical tab in the left page margin, so it never sits on content.
-   It is 28px wide and the margin is at least 38px wherever it shows. */
+   It is 28px wide and the margin is at least 45px wherever it shows (900px and up). */
 .where {
   position: fixed; left: max(5px, calc((var(--pad) - 28px) / 2), calc((100% - var(--wrap)) / 2 - 44px)); bottom: 24px; z-index: 40;
   display: inline-flex; align-items: center; gap: 10px;
   writing-mode: vertical-rl; transform: rotate(180deg);
   padding: 12px 7px; background: rgba(19, 19, 19, .9); color: var(--fg); border: 1px solid var(--line);
-  font: 500 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em;
+  font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .14em;
   pointer-events: none;
   transition: opacity .3s, transform .3s var(--ease), visibility .3s;
 }
 .where.is-hidden, .where.away { opacity: 0; transform: rotate(180deg) translateY(-12px); visibility: hidden; }
 .where-n { color: var(--red); font-weight: 700; }
-@media (max-width: 759px) { .where { display: none; } }
+@media (max-width: 899px) { .where { display: none; } }
 
 /* Hero. Desktop: one screen tall with the tools strip as its last row, content centred between bar and strip.
    Below 1000px it is only as tall as its content. */
@@ -215,7 +224,7 @@ ul, ol { padding: 0; list-style: none; }
 .label {
   display: flex; align-items: center; gap: 12px;
   margin-bottom: clamp(36px, 5vw, 56px);
-  font: 700 .8rem/1 var(--sans); text-transform: uppercase; letter-spacing: .18em; color: var(--red);
+  font: 700 var(--t-xs)/1 var(--sans); text-transform: uppercase; letter-spacing: .18em; color: var(--red);
 }
 .label { position: relative; padding-bottom: 16px; }
 .label::after { content: ""; position: absolute; left: 0; bottom: 0; width: 40px; height: 2px; background: var(--fg); }
@@ -496,17 +505,18 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 32px; }
 .mail-link { font-weight: 900; font-size: clamp(1.4rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -.03em; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: .08em; text-underline-offset: .14em; overflow-wrap: anywhere; transition: color .15s; }
 .mail-link:focus-visible { color: var(--red); }
+@media (pointer: coarse) { .mail-link { display: inline-block; padding-block: 10px; } .mail { margin-top: 22px; } }
 /* Copy: both labels share one grid cell, so the button keeps its width when it says "Copied". */
 .copy { display: inline-grid; place-items: center; }
 .copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: .45em; }
-.copy .copy-b, .copy.done .copy-a { visibility: hidden; }
-.copy.done .copy-b { visibility: visible; }
+.copy .copy-b, .copy .copy-c, .copy.done .copy-a, .copy.fail .copy-a { visibility: hidden; }
+.copy.done .copy-b, .copy.fail .copy-c { visibility: visible; }
 .socials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); }
 .socials li { display: grid; }
 .socials a { display: grid; gap: 8px; padding: 24px; background: var(--panel); text-decoration: none; transition: background .2s, color .2s; }
 .socials a:focus-visible { outline-offset: -4px; outline-color: var(--fg); background: var(--red); color: var(--red-ink); }
 .socials a:focus-visible .k { color: var(--red-ink); }
-.socials .k { font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
+.socials .k { font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
 .socials .v { display: flex; justify-content: space-between; gap: 16px; font-weight: 900; font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -.01em; }
 .socials .v span { transition: transform .2s var(--ease); }
 @media (hover: hover) {
@@ -516,31 +526,41 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .socials a:hover .v span { transform: translate(3px, -3px); }
 }
 @media (max-width: 640px) { .socials { grid-template-columns: 1fr; } }
+/* Phones: the link tiles run edge to edge like the other cards; their text stays on the page edge. */
+@media (max-width: 759px) {
+  .contact .socials { margin-inline: calc(var(--pad) * -1); border-inline-width: 0; }
+  .socials a { padding-inline: var(--pad); }
+}
 @media (min-width: 1100px) {
-  .contact > .wrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); column-gap: clamp(48px, 6vw, 112px); align-items: end; }
+  .contact > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: var(--side-gap); align-items: end; }
+  .contact .mail { flex-wrap: nowrap; }
+  .mail-link { font-size: clamp(2rem, 3.4vw, 3rem); }
   .contact > .wrap > * { grid-column: 1; }
   .contact .socials { grid-column: 2; grid-row: 1 / span 4; align-self: stretch; grid-template-columns: 1fr; grid-auto-rows: 1fr; margin-top: 0; }
   .socials a { grid-template-columns: 96px minmax(0, 1fr); align-items: center; padding: 28px 28px; }
 }
 
 /* Footer */
-.foot { border-top: 1px solid var(--line); background: var(--bg); padding: 16px 0 20px; font-size: .9rem; }
+.foot { border-top: 1px solid var(--line); background: var(--bg); padding: 16px 0 20px; font-size: var(--t-sm); }
 .foot .link { display: inline-block; padding: 12px 0; line-height: 20px; }
-/* Footer: one row on desktop; two tidy rows (text left, links right) on tablets; a stack on phones. */
+/* Footer: one row from 1440px; two tidy rows (text left, links right) from 601px; a stack on phones. */
 .foot-in { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
 .foot-end { display: flex; align-items: center; gap: 4px 24px; flex-wrap: wrap; }
-@media (min-width: 601px) and (max-width: 1099px) {
+@media (min-width: 601px) and (max-width: 1439px) {
   .foot-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 8px; }
   .foot-in > .muted { grid-column: 1; grid-row: 2; }
   .foot-end { grid-column: 2; grid-row: 1 / span 2; flex-direction: column; align-items: flex-end; gap: 0; }
 }
 @media (max-width: 600px) { .foot-in { display: grid; justify-items: start; } }
 /* Shortcut switch (added by JS): plain text, no box; the state word is red when on. */
-.keys-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--muted); font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; cursor: pointer; }
-.keys-toggle b { font-weight: 500; color: var(--red); }
-.keys-toggle[aria-pressed="false"] b { color: var(--dim); }
+.keys-toggle { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--muted); font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; text-align: left; cursor: pointer; }
+.keys-toggle kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid #444; color: var(--fg); font: inherit; }
+.keys-toggle b { margin-left: 4px; font-weight: 500; color: var(--red); }
+.keys-toggle[aria-checked="false"] b { color: var(--dim); }
 @media (hover: hover) { .keys-toggle:hover { color: var(--fg); } }
-@media (hover: none) { .keys-toggle { display: none; } }
+/* Phones without a keyboard have no use for it; tablets keep it (iPad + keyboard). */
+@media (max-width: 759px) and (pointer: coarse) { .keys-toggle { display: none; } }
+
 
 /* 404: same bar and footer as the home page; the text block sits in the middle of the screen,
    with a big outlined 404 filling the right side on wide screens. */
@@ -735,12 +755,12 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 @media (max-width: 759px) { .tl-rail { left: 4px; } .timeline li { padding-left: 24px; } }
 
 /* 6. Keyboard shortcuts. */
-.keys { position: fixed; right: max(var(--pad), calc((100% - var(--wrap)) / 2)); bottom: 20px; z-index: 40; display: none; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(19, 19, 19, .9); border: 1px solid var(--line); font: 500 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+/* Key hint: the right-hand cell of the hero's tools strip, mirroring the pause button on the left. */
+.keys { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; display: none; align-items: center; gap: 6px; padding: 0 max(var(--pad), calc((100% - var(--wrap)) / 2)) 0 20px; background: var(--panel); border-left: 1px solid var(--line); font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
 .keys kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid #444; color: var(--fg); font: inherit; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1000px) { .js .keys { display: inline-flex; } }
-.keys { transition: opacity .3s, visibility .3s; }
-.keys.away { opacity: 0; visibility: hidden; }
-.toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; translate: -50% 0; padding: 10px 14px; background: var(--fg); color: var(--bg); box-shadow: 3px 3px 0 var(--red); font: 700 .8rem/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.keys.away { display: none !important; }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; translate: -50% 0; padding: 10px 14px; background: var(--fg); color: var(--bg); box-shadow: 3px 3px 0 var(--red); font: 700 var(--t-xs)/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .toast.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .group li, .tl-mark { transition: none; } .tl-mark.hop { animation: none; } }
 
