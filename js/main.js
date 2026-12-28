@@ -161,9 +161,22 @@
   const year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
 
-  // On narrow screens the heatmap scrolls sideways: start at the most recent weeks.
+  // On narrow screens the heatmap scrolls sideways: start at the most recent weeks. The edge that has more
+  // to see fades out, and a month label cut by the left edge is hidden, so the strip never starts on "ay".
   const heat = document.querySelector(".heat-wrap");
-  if (heat) heat.scrollLeft = heat.scrollWidth;
+  if (heat) {
+    const labels = [...heat.querySelectorAll("text")];
+    const edges = () => {
+      const max = heat.scrollWidth - heat.clientWidth, left = heat.getBoundingClientRect().left;
+      heat.classList.toggle("fade-l", heat.scrollLeft > 2);
+      heat.classList.toggle("fade-r", heat.scrollLeft < max - 2);
+      labels.forEach((t) => t.classList.toggle("cut", t.getBoundingClientRect().left < left - 1));
+    };
+    heat.scrollLeft = heat.scrollWidth;
+    edges();
+    heat.addEventListener("scroll", edges, { passive: true });
+    addEventListener("resize", edges, { passive: true });
+  }
 
   // Scroll progress line along the top.
   const bar = document.createElement("div");
