@@ -126,12 +126,34 @@
 
   // Anime4Nerd demo switch.
   document.querySelectorAll(".flip").forEach((fig) => {
-    const sw = fig.querySelector(".flip-switch");
-    sw.addEventListener("click", () => {
-      const on = sw.getAttribute("aria-checked") !== "true";
-      sw.setAttribute("aria-checked", String(on));
-      fig.classList.toggle("is-on", on);
+    const sw = fig.querySelector(".flip-switch"), cur = fig.querySelector(".flip-cur");
+    const set = (on) => { sw.setAttribute("aria-checked", String(on)); fig.classList.toggle("is-on", on); };
+    let demo = !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window, visible = false, timer = 0;
+    const stop = () => { demo = false; clearTimeout(timer); cur.classList.remove("on"); };
+    sw.addEventListener("click", (e) => {
+      if (e.isTrusted) stop();
+      set(sw.getAttribute("aria-checked") !== "true");
     });
+    if (!demo) return;
+    // A little cursor glides to the switch and flips it, on and off, while the demo is on screen.
+    const moveTo = (x, y) => { cur.style.setProperty("--cx", `${x.toFixed(0)}px`); cur.style.setProperty("--cy", `${y.toFixed(0)}px`); };
+    const rest = () => { const f = fig.querySelector(".flip-frame"); moveTo(f.offsetWidth * .62, f.offsetHeight * .55); };
+    const toSwitch = () => { const b = fig.getBoundingClientRect(), s = sw.getBoundingClientRect(); moveTo(s.left - b.left + s.width * .6, s.top - b.top + s.height * .45); };
+    const press = () => { cur.classList.add("press"); setTimeout(() => cur.classList.remove("press"), 180); set(sw.getAttribute("aria-checked") !== "true"); };
+    const steps = [[0, rest], [700, toSwitch], [1000, press], [2800, rest], [1400, toSwitch], [1000, press], [1600, () => {}]];
+    let i = 0;
+    const tick = () => {
+      if (!demo || !visible) return;
+      const [, fn] = steps[i];
+      fn();
+      i = (i + 1) % steps.length;
+      timer = setTimeout(tick, steps[i][0] || 900);
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      clearTimeout(timer);
+      if (visible && demo) { cur.classList.add("on"); if (i === 0) rest(); timer = setTimeout(tick, 500); }
+    }, { threshold: .5 }).observe(fig);
   });
 
   // Copy email.
