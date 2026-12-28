@@ -228,7 +228,7 @@
       email: () => CMDS.contact(),
       copy: () => { copyEmail(); line("email copied to your clipboard"); },
       github: () => line([{ href: "https://github.com/creedweb3", text: "github.com/creedweb3" }]),
-      linkedin: () => line([{ href: "https://www.linkedin.com/in/deep2412", text: "linkedin.com/in/deep2412" }]),
+      linkedin: () => line([{ href: "https://www.linkedin.com/in/heydeep-dev/", text: "linkedin.com/in/heydeep-dev" }]),
       sudo: () => line(["nice try. but you can hire me without sudo: ", { href: `mailto:${EMAIL}`, text: EMAIL }]),
       clear: () => out.replaceChildren(),
     };
@@ -294,6 +294,9 @@
   keys.className = "keys"; keys.setAttribute("aria-hidden", "true");
   keys.innerHTML = "<kbd>J</kbd> up <kbd>K</kbd> down · <kbd>C</kbd> copy email";
   document.body.append(keys);
+  // The key hint and the section label step aside at the footer, so they never cover its text.
+  const foot = document.querySelector(".foot"), where = document.querySelector(".where");
+  if (foot && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { keys.classList.toggle("away", e.isIntersecting); where?.classList.toggle("away", e.isIntersecting); }).observe(foot);
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
     if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
