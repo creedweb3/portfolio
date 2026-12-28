@@ -181,7 +181,7 @@
   progress();
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const EMAIL = "dkpatel24@proton.me";
+  const EMAIL = "hello@heydeep.dev";
   const toast = (text) => {
     let t = document.querySelector(".toast");
     if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
