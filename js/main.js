@@ -133,7 +133,10 @@
     if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => sc.classList.toggle("run", e.isIntersecting)).observe(sc);
     else sc.classList.add("run");
     sw.addEventListener("click", () => {
-      const on = !sc.classList.contains("manual") ? true : sw.getAttribute("aria-checked") !== "true";
+      // Flip from what is showing: mid-loop, the knob's position says whether it looks on.
+      const knob = sc.querySelector(".sw3 i");
+      const showing = sc.classList.contains("manual") ? sw.getAttribute("aria-checked") === "true" : new DOMMatrix(getComputedStyle(knob).transform).m41 > 7;
+      const on = !showing;
       sc.classList.add("manual");
       sc.classList.toggle("is-on", on);
       sw.setAttribute("aria-checked", String(on));
