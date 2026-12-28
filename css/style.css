@@ -54,7 +54,7 @@ a { color: inherit; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 ::selection { background: var(--red); color: var(--red-ink); }
-:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
 .wrap { width: 100%; max-width: calc(var(--wrap) + var(--pad) * 2); margin: 0 auto; padding: 0 var(--pad); }
 .muted { color: var(--muted); }
@@ -70,7 +70,7 @@ ul, ol { padding: 0; list-style: none; }
   display: inline-flex; align-items: center; justify-content: center; gap: .45em;
   min-height: 46px; padding: 0 20px;
   background: transparent; color: var(--fg);
-  border: 1px solid #4a4a4a; border-radius: 4px;
+  border: 1px solid #4a4a4a;
   font: 500 .95rem/1 var(--sans); letter-spacing: .01em; text-decoration: none;
   transition: background-color .2s, border-color .2s, color .2s;
   cursor: pointer;
@@ -124,7 +124,7 @@ ul, ol { padding: 0; list-style: none; }
 .where {
   position: fixed; left: var(--pad); bottom: 20px; z-index: 40;
   display: inline-flex; align-items: center; gap: 10px;
-  padding: 8px 12px; background: rgba(19, 19, 19, .9); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+  padding: 8px 12px; background: rgba(19, 19, 19, .9); color: var(--fg); border: 1px solid var(--line);
   font: 500 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .12em;
   pointer-events: none;
   transition: opacity .3s, transform .3s var(--ease);
@@ -152,7 +152,7 @@ ul, ol { padding: 0; list-style: none; }
 .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; margin-top: 36px; }
 .hero-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: auto; padding-top: 56px; }
 .status { display: inline-flex; align-items: center; gap: 10px; font: 500 .78rem/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--fg); }
-.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 rgba(255, 59, 78, .6); animation: pulse 2s infinite; }
+.dot { width: 9px; height: 9px; background: var(--red); box-shadow: 0 0 0 0 rgba(255, 59, 78, .6); animation: pulse 2s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(255, 59, 78, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 78, 0); } }
 .hint { font: 500 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
 
@@ -226,7 +226,7 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
 .compare-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .compare-after { clip-path: inset(0 0 0 var(--pos)); }
 .compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--red); pointer-events: none; }
-.compare-line::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; display: grid; place-items: center; border-radius: 50%; background: rgba(13, 13, 13, .85); border: 2px solid var(--red); color: var(--fg); font: 700 15px/1 var(--sans); letter-spacing: 2px; padding-left: 2px; }
+.compare-line::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; display: grid; place-items: center; background: rgba(13, 13, 13, .85); border: 2px solid var(--red); color: var(--fg); font: 700 15px/1 var(--sans); letter-spacing: 2px; padding-left: 2px; }
 .compare-tag { position: absolute; top: 10px; padding: 5px 8px; font: 500 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; background: rgba(13, 13, 13, .8); }
 .compare-tag.l { left: 10px; }
 .compare-tag.r { right: 10px; color: var(--red); }
