@@ -150,7 +150,7 @@
           <h3 id="p1-h"><a href="https://anime4nerd.com">Anime4Nerd <span aria-hidden="true">↗</span></a></h3>
           <p class="proj-kind">Browser extension for Chrome &amp; Firefox · Oct 2026 – present</p>
         </div>
-        <p class="badge"><span aria-hidden="true">★</span> <span data-stat="rating">5.0</span>/5 · <span data-stat="ratings">21</span> ratings</p>
+        <p class="badge">Live · v1.6.1</p>
       </header>
 
       <div class="proj-body">
@@ -164,6 +164,9 @@
           </div></div>
         </figure>
         <p class="scene-credit">Frame: <i>Bleach</i>, ep 266 © Tite Kubo / Shueisha, TV Tokyo, dentsu, Pierrot.</p>
+        </div>
+
+        <div class="proj-tech">
           <p class="built" aria-hidden="true">Built with</p>
           <ul class="tags" aria-label="Built with">
             <li>TypeScript</li><li>WebGL2</li><li>GLSL</li><li>esbuild</li><li>Serverless</li>
@@ -203,10 +206,12 @@
         <p class="badge">Live demo</p>
       </header>
       <div class="proj-body">
-<div class="proj-media">
-        <a class="shot" href="https://thecartroom.com" tabindex="-1" aria-hidden="true">
-          <img src="/assets/img/cartroom-600.webp" srcset="/assets/img/cartroom-600.webp 600w, /assets/img/cartroom-1200.webp 1200w" sizes="(min-width: 900px) 560px, 92vw" width="1200" height="627" alt="" loading="lazy" decoding="async">
-        </a>
+        <div class="proj-media">
+          <a class="shot" href="https://thecartroom.com" tabindex="-1" aria-hidden="true">
+            <img src="/assets/img/cartroom-600.webp" srcset="/assets/img/cartroom-600.webp 600w, /assets/img/cartroom-1200.webp 1200w" sizes="(min-width: 1100px) 46vw, (min-width: 860px) 45vw, 100vw" width="1200" height="627" alt="" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <div class="proj-tech">
           <p class="built" aria-hidden="true">Built with</p>
           <ul class="tags" aria-label="Built with">
             <li>Shopify Liquid</li><li>CSS</li><li>JavaScript</li><li>Playwright</li><li>Cloudflare Pages</li>
@@ -273,6 +278,7 @@
         <div class="term-cols">
           <div>
             <p class="cmd" aria-hidden="true"><span>$</span> languages --by-bytes</p>
+            <p class="push-note">How much of the code across my public repos is in each language, by bytes.</p>
             <ul class="langs" aria-label="Languages by bytes of code across my public repos"><!-- langs:start --><li><span>HTML</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="14.6" height="6"/></svg><b>15%</b></li><li><span>JavaScript</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="13.1" height="6"/></svg><b>13%</b></li><li><span>GLSL</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="11.9" height="6"/></svg><b>12%</b></li><li><span>QML</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="11.5" height="6"/></svg><b>12%</b></li><li><span>TypeScript</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="11.3" height="6"/></svg><b>11%</b></li><li><span>Other</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="37.6" height="6"/></svg><b>38%</b></li><!-- langs:end --></ul>
           </div>
           <div>
@@ -299,14 +305,15 @@
   <div class="wrap">
     <div class="sec-head"><p class="label" aria-hidden="true"><span>04</span> Tools I use</p><h2 class="title" id="stack-h">Stack</h2></div>
     <div class="stack-hint js-only">
-      <div class="used-in" role="group" aria-label="Show the tools used in a project">
-        <button class="tab" type="button" aria-pressed="true" data-proj="">all</button>
-        <button class="tab" type="button" aria-pressed="false" data-proj="Anime4Nerd">anime4nerd</button>
-        <button class="tab" type="button" aria-pressed="false" data-proj="The Cart Room">the-cart-room</button>
-        <button class="tab" type="button" aria-pressed="false" data-proj="Minimalist Finance">minimalist-finance</button>
-        <button class="tab" type="button" aria-pressed="false" data-proj="Cat Chaos">cat-chaos</button>
+      <div class="used-in" role="radiogroup" aria-label="Show the tools used in a project">
+        <button class="tab" type="button" role="radio" aria-checked="true" data-proj="">all</button>
+        <button class="tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-proj="Anime4Nerd">anime4nerd</button>
+        <button class="tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-proj="The Cart Room">the-cart-room</button>
+        <button class="tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-proj="Minimalist Finance">minimalist-finance</button>
+        <button class="tab" type="button" role="radio" aria-checked="false" tabindex="-1" data-proj="Cat Chaos">cat-chaos</button>
       </div>
-      <p class="used-cap" aria-live="polite">Pick a project, or hover a tool to see where it's used.</p>
+      <p class="used-cap">Pick a project, or hover a tool to see where it's used.</p>
+      <p class="sr" aria-live="polite" data-used-say></p>
     </div>
     <div class="stack">
       <div class="group reveal">
@@ -321,6 +328,16 @@
         </ul>
       </div>
       <div class="group reveal">
+        <h3>Frameworks<span aria-hidden="true">05</span></h3>
+        <ul>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#react"/></svg>React</li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#react"/></svg>React Native</li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#shopify"/></svg>Shopify Liquid</li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#cloudflare"/></svg>Cloudflare Pages</li>
+          <li><svg aria-hidden="true"><use href="/assets/icons.svg#puzzle"/></svg>Browser extensions</li>
+        </ul>
+      </div>
+      <div class="group reveal">
         <h3>Back-end<span aria-hidden="true">09</span></h3>
         <ul>
           <li><svg aria-hidden="true"><use href="/assets/icons.svg#node-js"/></svg>Node.js</li>
@@ -332,16 +349,6 @@
           <li><svg aria-hidden="true"><use href="/assets/icons.svg#postgresql"/></svg>PostgreSQL</li>
           <li><svg aria-hidden="true"><use href="/assets/icons.svg#database"/></svg>SQL</li>
           <li><svg aria-hidden="true"><use href="/assets/icons.svg#graphql"/></svg>REST &amp; GraphQL APIs</li>
-        </ul>
-      </div>
-      <div class="group reveal">
-        <h3>Frameworks<span aria-hidden="true">05</span></h3>
-        <ul>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#react"/></svg>React</li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#react"/></svg>React Native</li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#shopify"/></svg>Shopify Liquid</li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#cloudflare"/></svg>Cloudflare Pages</li>
-          <li><svg aria-hidden="true"><use href="/assets/icons.svg#puzzle"/></svg>Browser extensions</li>
         </ul>
       </div>
       <div class="group reveal">
@@ -369,27 +376,27 @@
     <ol class="timeline">
       <li class="reveal is-tech">
         <p class="when">Oct 2026 – present</p>
-        <div><h3>Creator &amp; developer <span class="at">· Anime4Nerd</span></h3><p>Building and shipping a browser extension used by 1,000+ people.</p></div>
-      </li>
-      <li class="reveal is-tech">
-        <p class="when">2024</p>
-        <div><h3>BSc Computer Science <span class="at">· London Metropolitan University</span></h3></div>
+        <div><h3>Creator &amp; developer <span class="at"><span class="sr">· </span>Anime4Nerd</span></h3><p>Building and shipping a browser extension used by 1,000+ people.</p></div>
       </li>
       <li class="reveal">
         <p class="when">Mar 2026 – Nov 2026</p>
-        <div><h3>Games Operator <span class="at">· HB Leisure (Thorpe Park)</span></h3><p>Ran skill-game stalls over a full season: payments, prize stock, peak times.</p></div>
+        <div><h3>Games Operator <span class="at"><span class="sr">· </span>HB Leisure (Thorpe Park)</span></h3><p>Ran skill-game stalls over a full season: payments, prize stock, peak times.</p></div>
+      </li>
+      <li class="reveal is-tech">
+        <p class="when">2024</p>
+        <div><h3>BSc Computer Science <span class="at"><span class="sr">· </span>London Metropolitan University</span></h3></div>
       </li>
       <li class="reveal">
         <p class="when">Jan 2023 – present</p>
-        <div><h3>Delivery Driver <span class="at">· Self-employed, occasional</span></h3></div>
+        <div><h3>Delivery Driver <span class="at"><span class="sr">· </span>Self-employed, occasional</span></h3></div>
       </li>
       <li class="reveal">
         <p class="when">Apr 2022 – Jan 2023</p>
-        <div><h3>Customer Service Assistant <span class="at">· Tenpin Bowling Centre</span></h3><p>Bookings, payments and customer issues at peak hours.</p></div>
+        <div><h3>Customer Service Assistant <span class="at"><span class="sr">· </span>Tenpin Bowling Centre</span></h3><p>Bookings, payments and customer issues at peak hours.</p></div>
       </li>
       <li class="reveal">
         <p class="when">May 2019 – Mar 2022</p>
-        <div><h3>Sales Assistant <span class="at">· Poundland and Dealz</span></h3><p>Tills, cash, stock and displays.</p></div>
+        <div><h3>Sales Assistant <span class="at"><span class="sr">· </span>Poundland and Dealz</span></h3><p>Tills, cash, stock and displays.</p></div>
       </li>
     </ol>
     </div>
@@ -403,8 +410,8 @@
     <p class="contact-sub reveal">Hiring a junior web developer in London? Email is the quickest way to reach me.</p>
     <div class="mail reveal">
       <a class="mail-link" href="mailto:hello@heydeep.dev">hello@heydeep.dev</a>
-      <button class="btn btn-sm btn-ghost copy" type="button" data-copy="hello@heydeep.dev">Copy</button>
-      <span class="copy-msg" role="status" aria-live="polite"></span>
+      <button class="btn btn-ghost copy" type="button" data-copy="hello@heydeep.dev"><span class="copy-a">Copy</span><span class="copy-b" aria-hidden="true">Copied <span aria-hidden="true">✓</span></span></button>
+      <span class="copy-msg sr" role="status" aria-live="polite"></span>
     </div>
     <ul class="socials reveal">
       <li><a href="https://www.linkedin.com/in/heydeep-dev/"><span class="k">LinkedIn</span><span class="v">heydeep-dev <span aria-hidden="true">↗</span></span></a></li>
@@ -420,7 +427,7 @@
   <div class="wrap foot-in">
     <p>© <span data-year>2026</span> Deep Patel · London</p>
     <p class="muted">Hand-built in HTML, CSS, JavaScript and WebGL. No framework.</p>
-    <a class="link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    <div class="foot-end"><a class="link" href="#top">Back to top <span aria-hidden="true">↑</span></a></div>
   </div>
 </footer>
 </body>
