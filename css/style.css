@@ -79,9 +79,9 @@ ul, ol { padding: 0; list-style: none; }
 }
 .btn:hover, .nav-toggle:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); }
 .btn:active, .nav-toggle:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--red); }
-.btn-primary, .nav-toggle { background: var(--red); border-color: var(--red); color: var(--red-ink); box-shadow: 3px 3px 0 #8a1a26; }
-.btn-primary:hover, .nav-toggle:hover { box-shadow: 4px 4px 0 #8a1a26; }
-.btn-primary:active, .nav-toggle:active { box-shadow: 0 0 0 #8a1a26; }
+.btn-primary, .nav-toggle { background: var(--red); border-color: var(--red); color: var(--red-ink); box-shadow: 3px 3px 0 var(--fg); }
+.btn-primary:hover, .nav-toggle:hover { box-shadow: 4px 4px 0 var(--fg); }
+.btn-primary:active, .nav-toggle:active { box-shadow: 0 0 0 var(--fg); }
 .btn-sm, .nav-toggle { min-height: 40px; padding: 0 15px; font-size: .875rem; }
 .link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 500; }
 .link:hover { color: var(--red); }
