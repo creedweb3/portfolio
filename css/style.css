@@ -517,13 +517,13 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .minor p { margin-top: 8px; color: var(--muted); font-size: var(--t-base); text-wrap: pretty; }
 .minor .tags { margin-top: 20px; }
 
-/* Stack. Cards: one per row below 1100px (edge to edge on phones), a 2 x 2 grid from 1100px with each row of
+/* Stack. Cards: one per row below 960px (edge to edge on phones), a 2 x 2 grid from 960px with each row of
    cards ending on one line. Tool lists pick 1, 2 or 3 columns from the card's own width, so no tool name ever
    wraps (longest: "REST & GraphQL APIs"). Three columns leave no tool alone on a row (6/5/9/8 tools); in two
    columns a lone last tool takes the whole row. Columns have no gap, so the row lines run unbroken.
    Phones up to 639px get compact chips sized to their names instead of a long one-column list. */
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); }
-@media (min-width: 1100px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .group { background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; container-type: inline-size; }
 .group h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); font: 700 var(--t-xs)/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--fg); }
 .group h3::before { content: ""; width: 10px; height: 10px; background: var(--red); flex: none; }
@@ -533,7 +533,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .group li + li { border-top: 1px solid #1d1d1d; }
 .group svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 /* Two columns need 2 x 196px of list width, three need 3 x 196px (14px names, 18px icons). */
-@container (min-width: 470px) {
+@container (min-width: 416px) {
   .group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .group li { gap: 10px; font-size: var(--t-sm); }
   .group svg { width: 18px; height: 18px; }
@@ -570,11 +570,11 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 }
 
 /* Timeline: date, then role and place, then the description. From 960px the list is one grid shared by every
-   row (subgrid): date | 24px gutter with the rail | role column as wide as the longest role | gap | description.
-   So each description starts right after the roles, on one line for every row, with no empty band between.
-   From 1440px (where every description still fits on one line) role and place sit on one line, split by a small grey square. Rows with no description are lighter. */
+   row (subgrid): date | 24px gutter with the rail | role column | gap | description. From 1100px the description
+   column is the page's shared side column (--side), so it starts on the same line as About's card and Contact's
+   links, and from 960px every row has the same height. From 1440px role and place sit on one line, split by a grey square. */
 .timeline { border-top: 1px solid var(--line); }
-.timeline li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.timeline li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
 .timeline li:not(:has(div > p)) { padding-block: 14px; }
 .when { font: 500 var(--t-xs)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .timeline h3 { font-weight: 700; font-size: clamp(1.05rem, 1.8vw, 1.3rem); letter-spacing: -.01em; line-height: 1.3; }
@@ -584,12 +584,16 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .timeline .is-tech .when { color: var(--red); }
 .timeline .is-tech h3 { font-weight: 900; }
 @media (min-width: 960px) {
-  .timeline { display: grid; grid-template-columns: 210px 24px max-content clamp(32px, 3vw, 64px) minmax(0, 1fr); }
+  .timeline { display: grid; grid-template-columns: 180px 24px max-content clamp(32px, 3vw, 64px) minmax(0, 1fr); }
   .timeline li { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0; }
   .timeline li > .when { grid-column: 1; }
   .timeline li > div { display: contents; }
   .timeline h3 { grid-column: 3; }
   .timeline p:not(.when) { grid-column: 5; margin-top: 0; max-width: none; }
+  .timeline li, .timeline li:not(:has(div > p)) { padding-block: 20px; min-height: 96px; }
+}
+@media (min-width: 1100px) {
+  .timeline { grid-template-columns: 180px 24px minmax(0, 1fr) var(--side-gap) var(--side); }
 }
 @media (min-width: 1440px) {
   .timeline .at { display: inline; margin: 0; }
@@ -876,24 +880,27 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
   .group-cap::before { content: "> "; color: var(--red); }
 }
 @media (max-width: 759px) { .group-cap:not(:empty) { margin-inline: var(--pad); } }
-/* Tabs look the same at every width: sized to their label and packed from the left. Their size steps with the
-   row's own width: one row when all five fit; otherwise a fixed break after the third tab (3 + 2), so no tab is
-   ever alone on a row and nothing hides in a sideways scroller. */
+/* Tabs: sized to their label and packed from the left while all five fit on one row. Narrower than that (phones),
+   they form an even grid: "all" across the full width, then two equal columns (2 + 2), so both rows end on the
+   same edge. Every tab keeps the shadow's 3px free so rows stay level whichever tab is chosen. */
 .stack-hint { container-type: inline-size; }
+.used-in .tab { margin: 0 3px 3px 0; }
 @container (max-width: 719px) {
   .used-in { gap: 8px 6px; }
   .used-in .tab { padding: 0 10px; font-size: var(--t-xs); }
 }
 @container (max-width: 599px) {
-  .used-in::after { content: ""; flex-basis: 100%; order: 1; }
-  .used-in .tab:nth-child(n + 4) { order: 2; }
+  .used-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 4px; }
+  .used-in .tab { margin-right: 0; text-align: left; }
+  .used-in .tab:first-child { grid-column: 1 / -1; }
   .used-cap { min-height: 3em; }
 }
-@container (max-width: 300px) { .used-in .tab { padding: 0 6px; } }
+@container (max-width: 339px) { .used-in .tab { padding: 0 6px; } }
+@container (max-width: 299px) { .used-in { grid-template-columns: minmax(0, 1fr); } }
 
 /* 5. Timeline marker: a red square that hops to the entry you're reading. */
 .tl { position: relative; }
-.tl-rail { position: absolute; top: 0; bottom: 0; left: 222px; width: 1px; background: #2e2e2e; }
+.tl-rail { position: absolute; top: 0; bottom: 0; left: 192px; width: 1px; background: #2e2e2e; }
 .tl-mark { position: absolute; left: -6px; top: 0; width: 12px; height: 12px; background: var(--red); translate: 0 var(--y, 22px); transition: translate .55s var(--ease); }
 .tl-mark.hop { animation: hop .55s var(--ease); }
 @keyframes hop { 35% { transform: scale(.7, 1.35); } 70% { transform: scale(1.2, .85); } }
