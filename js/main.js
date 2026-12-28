@@ -203,56 +203,6 @@
     try { await navigator.clipboard.writeText(EMAIL); toast("Email copied"); } catch { toast(EMAIL); }
   };
 
-  // 1. Upscale: draw the picture blocky and red, then step up to sharp, like Anime4Nerd does to video.
-  const ups = document.querySelectorAll("[data-upscale]");
-  if (ups.length && !calm && "IntersectionObserver" in window) {
-    const SIZES = [36, 18, 9, 5, 2];
-    const pick = (el) => el.querySelector("img.compare-after") || el.querySelector("img");
-    const draw = (el, b, tint) => {
-      const img = pick(el);
-      if (!img.complete || !img.naturalWidth) return false;
-      let cv = el.querySelector("canvas.up");
-      if (!cv) { cv = document.createElement("canvas"); cv.className = "up"; cv.setAttribute("aria-hidden", "true"); el.append(cv); }
-      const w = el.clientWidth, h = el.clientHeight;
-      if (!w || !h) return false;
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / s, sh = h / s;
-      const tw = Math.max(1, Math.round(w / b)), th = Math.max(1, Math.round(h / b));
-      const tiny = el._tiny || (el._tiny = document.createElement("canvas"));
-      tiny.width = tw; tiny.height = th;
-      tiny.getContext("2d").drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, tw, th);
-      const ctx = cv.getContext("2d");
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(tiny, 0, 0, tw, th, 0, 0, cv.width, cv.height);
-      ctx.fillStyle = `rgba(255, 59, 78, ${tint})`;
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      return true;
-    };
-    const prep = (el) => {
-      if (!draw(el, SIZES[0], .35)) { pick(el).addEventListener("load", () => prep(el), { once: true }); return; }
-      el.querySelector("canvas.up").classList.remove("done");
-    };
-    const play = (el) => {
-      if (el._playing) return;
-      el._playing = true;
-      prep(el);
-      let i = 0;
-      const step = () => {
-        if (++i >= SIZES.length) { el.querySelector("canvas.up")?.classList.add("done"); el._playing = false; return; }
-        draw(el, SIZES[i], .35 * (1 - i / (SIZES.length - 1)));
-        setTimeout(step, 120);
-      };
-      setTimeout(step, 160);
-    };
-    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { prep(e.target); near.unobserve(e.target); } }), { rootMargin: "300px 0px" });
-    const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { play(e.target); seen.unobserve(e.target); } }), { threshold: .4 });
-    ups.forEach((el) => {
-      near.observe(el); seen.observe(el);
-      el.addEventListener("mouseenter", () => { if (el.querySelector("canvas.up.done")) play(el); });
-    });
-  }
-
   // 2. Shell: a tiny terminal in the Proof window.
   const shell = document.querySelector(".shell");
   if (shell) {

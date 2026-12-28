@@ -407,11 +407,6 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
 
 html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 
-/* 1. Upscale: project pictures start blocky and red, then sharpen (like Anime4Nerd does to video). */
-.shot { position: relative; }
-.up { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; transition: opacity .35s; }
-.up.done { opacity: 0; }
-
 /* 2. Shell: a tiny terminal visitors can type into. */
 .shell { border-top: 1px dashed #2a2a2a; padding-top: 6px; }
 .shell kbd { font: inherit; color: var(--red); }
