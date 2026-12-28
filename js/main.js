@@ -137,8 +137,8 @@
     if (!demo) return;
     // A little cursor glides to the switch and flips it, on and off, while the demo is on screen.
     const moveTo = (x, y) => { cur.style.setProperty("--cx", `${x.toFixed(0)}px`); cur.style.setProperty("--cy", `${y.toFixed(0)}px`); };
-    const rest = () => { const f = fig.querySelector(".flip-frame"); moveTo(f.offsetWidth * .62, f.offsetHeight * .55); };
-    const toSwitch = () => { const b = fig.getBoundingClientRect(), s = sw.getBoundingClientRect(); moveTo(s.left - b.left + s.width * .6, s.top - b.top + s.height * .45); };
+    const rest = () => { const b = fig.querySelector(".flip-panel").getBoundingClientRect(), f = fig.querySelector(".flip-frame").getBoundingClientRect(); moveTo(f.left - b.left + f.width * .62, f.top - b.top + f.height * .55); };
+    const toSwitch = () => { const b = fig.querySelector(".flip-panel").getBoundingClientRect(), s = sw.getBoundingClientRect(); moveTo(s.left - b.left + s.width * .6, s.top - b.top + s.height * .45); };
     const press = () => { cur.classList.add("press"); setTimeout(() => cur.classList.remove("press"), 180); set(sw.getAttribute("aria-checked") !== "true"); };
     const steps = [[0, rest], [700, toSwitch], [1000, press], [2800, rest], [1400, toSwitch], [1000, press], [1600, () => {}]];
     let i = 0;
