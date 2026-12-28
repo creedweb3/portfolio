@@ -1,0 +1,30 @@
+name: Refresh proof stats
+
+# Once a day, refresh the GitHub and Chrome Web Store numbers in the "Proof" section
+# and commit them if they changed. Cloudflare Pages redeploys on the push.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/update-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if changed
+        run: |
+          git diff --quiet index.html && exit 0
+          git config user.name "Creed"
+          git config user.email "117869313+creedweb3@users.noreply.github.com"
+          git commit -am "Refresh proof stats"
+          git push

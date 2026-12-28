@@ -1,0 +1,133 @@
+// Refreshes the numbers in the "Proof" section of index.html from public sources:
+// GitHub (repos, stars, languages, latest commit, the public contribution calendar)
+// and the Chrome Web Store listing of Anime4Nerd (users, rating, ratings).
+// Runs daily from .github/workflows/stats.yml; run it by hand with `node tools/update-stats.mjs`.
+// Only public data is read. If a source fails, its old values stay.
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PAGE = join(ROOT, "index.html");
+const USER = "creedweb3";
+const LISTING = "https://chromewebstore.google.com/detail/anime4nerd/kblnmcdmlgeidaclnhjmcffefmkehkpm?hl=en";
+const UA = { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) portfolio-stats" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const day = (iso) => { const d = new Date(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+async function gh(path) {
+  const headers = { ...UA, accept: "application/vnd.github+json" };
+  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const res = await fetch(`https://api.github.com${path}`, { headers });
+  if (!res.ok) throw new Error(`GitHub ${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+async function github() {
+  const repos = (await gh(`/users/${USER}/repos?per_page=100&type=owner`)).filter((r) => !r.fork && !r.private);
+  const bytes = {};
+  for (const r of repos) for (const [lang, n] of Object.entries(await gh(`/repos/${USER}/${r.name}/languages`))) bytes[lang] = (bytes[lang] || 0) + n;
+  const total = Object.values(bytes).reduce((a, b) => a + b, 0);
+  const sorted = Object.entries(bytes).sort((a, b) => b[1] - a[1]);
+  const top = sorted.slice(0, 5).map(([name, n]) => ({ name, pct: (100 * n) / total }));
+  const other = 100 - top.reduce((a, l) => a + l.pct, 0);
+  if (other >= 0.5) top.push({ name: "Other", pct: other });
+  const latest = repos.sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))[0];
+  const [commit] = await gh(`/repos/${USER}/${latest.name}/commits?per_page=1`);
+  return {
+    repos: repos.length,
+    stars: repos.reduce((a, r) => a + r.stargazers_count, 0),
+    langs: top,
+    push: { repo: latest.name, msg: commit.commit.message.split("\n")[0], date: commit.commit.committer.date },
+  };
+}
+
+async function calendar() {
+  const res = await fetch(`https://github.com/users/${USER}/contributions`, { headers: UA });
+  if (!res.ok) throw new Error(`calendar: HTTP ${res.status}`);
+  const html = await res.text();
+  const total = /([\d,]+)\s+contributions?\s+in the last year/.exec(html)?.[1];
+  const days = [...html.matchAll(/data-date="(\d{4}-\d\d-\d\d)"[^>]*data-level="(\d)"/g)].map((m) => ({ date: m[1], level: +m[2] }));
+  if (!total || days.length < 300) throw new Error("calendar page changed");
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  return { total, days };
+}
+
+async function store() {
+  const res = await fetch(LISTING, { headers: { ...UA, "accept-language": "en" } });
+  if (!res.ok) throw new Error(`store page: HTTP ${res.status}`);
+  const html = await res.text();
+  const count = />([\d.,]+K?) ratings?</.exec(html);
+  const rating = count && [...html.slice(0, count.index).matchAll(/([0-5](?:\.\d)?) out of 5/g)].pop()?.[1];
+  const users = />([\d.,]+[KM]?)<\/span><span[^>]*>users</.exec(html)?.[1];
+  if (!rating || !count || !users) throw new Error("store page changed");
+  return { rating: Number(rating).toFixed(1), ratings: count[1], users: /[KM]$/.test(users) ? `${users}+` : users };
+}
+
+// Heatmap: one column per week, Sunday at the top, like GitHub's own.
+function heatmap({ days, total }) {
+  const first = new Date(`${days[0].date}T00:00:00Z`).getUTCDay();
+  const cell = 11, gap = 3, step = cell + gap;
+  const weeks = Math.ceil((days.length + first) / 7);
+  let rects = "", months = "", lastMonth = -1;
+  const starts = [];
+  days.forEach((d, i) => {
+    const w = Math.floor((i + first) / 7), dow = (i + first) % 7;
+    rects += `<rect x="${w * step}" y="${16 + dow * step}" width="${cell}" height="${cell}" class="l${d.level}"/>`;
+    const m = +d.date.slice(5, 7) - 1;
+    if (dow === 0 && m !== lastMonth) { starts.push([w, m]); lastMonth = m; }
+  });
+  // Label each month where it starts; drop one that would crowd the next label or the right edge.
+  starts.forEach(([w, m], i) => {
+    const next = starts[i + 1]?.[0] ?? weeks;
+    if (next - w >= 3) months += `<text x="${w * step}" y="10">${MONTHS[m]}</text>`;
+  });
+  const label = `${total} contributions on GitHub in the last 12 months, shown as a heatmap`;
+  return `<svg class="heat" viewBox="0 0 ${weeks * step - gap} ${16 + 7 * step - gap}" role="img" aria-label="${label}">${months}${rects}</svg>`;
+}
+
+function langs(list) {
+  return list.map((l) => {
+    const pct = l.pct < 1 ? "<1" : Math.round(l.pct);
+    return `<li><span>${esc(l.name)}</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="${l.pct.toFixed(1)}" height="6"/></svg><b>${pct}%</b></li>`;
+  }).join("");
+}
+
+const put = (html, key, value) => {
+  const re = new RegExp(`(data-stat="${key}"[^>]*>)[^<]*(<)`, "g");
+  if (!re.test(html)) throw new Error(`no data-stat="${key}" in index.html`);
+  return html.replace(re, `$1${esc(value)}$2`);
+};
+const block = (html, key, value) => {
+  const re = new RegExp(`(<!-- ${key}:start -->)[\\s\\S]*?(<!-- ${key}:end -->)`);
+  if (!re.test(html)) throw new Error(`no ${key} block in index.html`);
+  return html.replace(re, `$1${value}$2`);
+};
+
+let html = readFileSync(PAGE, "utf8");
+const results = await Promise.allSettled([github(), calendar(), store()]);
+const [g, c, s] = results.map((r) => (r.status === "fulfilled" ? r.value : (console.error(r.reason.message), null)));
+if (g) {
+  html = put(html, "repos", g.repos);
+  html = put(html, "stars", g.stars);
+  html = block(html, "langs", langs(g.langs));
+  html = block(html, "push", `<b>${esc(g.push.repo)}</b><span>${esc(g.push.msg)}</span><time datetime="${g.push.date.slice(0, 10)}">${day(g.push.date)}</time>`);
+}
+if (c) {
+  html = put(html, "contrib", c.total);
+  html = block(html, "heat", heatmap(c));
+}
+if (s) {
+  html = put(html, "users", s.users);
+  html = put(html, "rating", s.rating);
+  html = put(html, "ratings", s.ratings);
+}
+if (g || c || s) {
+  const now = new Date().toISOString();
+  html = html.replace(/(data-stat="updated" datetime=")[^"]*("[^>]*>)[^<]*/, `$1${now.slice(0, 10)}$2${day(now)}`);
+}
+writeFileSync(PAGE, html);
+console.log(`github ${g ? "ok" : "failed"}, calendar ${c ? "ok" : "failed"}, store ${s ? "ok" : "failed"}`);
+if (!g && !c && !s) process.exit(1);

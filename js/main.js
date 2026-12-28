@@ -150,5 +150,46 @@
   const year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();
 
+  // On narrow screens the heatmap scrolls sideways: start at the most recent weeks.
+  const heat = document.querySelector(".heat-wrap");
+  if (heat) heat.scrollLeft = heat.scrollWidth;
+
+  // Scroll progress line along the top.
+  const bar = document.createElement("div");
+  bar.className = "progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.append(bar);
+  let progQueued = false;
+  const progress = () => {
+    progQueued = false;
+    const max = doc.scrollHeight - innerHeight;
+    bar.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+  };
+  addEventListener("scroll", () => { if (!progQueued) { progQueued = true; requestAnimationFrame(progress); } }, { passive: true });
+  addEventListener("resize", progress);
+  progress();
+
+  // Red ring cursor that trails the mouse (mouse and pen only; CSS hides it on touch and reduced motion).
+  if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+    const ring = document.createElement("div");
+    ring.className = "cursor";
+    ring.setAttribute("aria-hidden", "true");
+    document.body.append(ring);
+    let x = -100, y = -100, cx = x, cy = y, running = false;
+    const step = () => {
+      cx += (x - cx) * 0.22; cy += (y - cy) * 0.22;
+      ring.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      if (Math.abs(x - cx) + Math.abs(y - cy) > 0.3) requestAnimationFrame(step); else running = false;
+    };
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      x = e.clientX; y = e.clientY;
+      if (!ring.classList.contains("on")) { cx = x; cy = y; ring.classList.add("on"); }
+      ring.classList.toggle("big", !!e.target.closest("a, button, input, label, .compare"));
+      if (!running) { running = true; requestAnimationFrame(step); }
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => ring.classList.remove("on"));
+  }
+
   doc.classList.add("ready");
 })();

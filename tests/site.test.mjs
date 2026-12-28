@@ -57,6 +57,8 @@ try {
       check(headers.includes(`'sha256-${hash}'`), `CSP allows the inline script in ${f}`);
     }
   }
+  const home = await readFile(join(ROOT, "index.html"), "utf8");
+  check(/data-stat="contrib">[1-9]/.test(home) && /<svg class="heat"/.test(home) && /<!-- langs:start --><li>/.test(home), "Proof section has real numbers, heatmap and languages");
   const png = await readFile(join(ROOT, "og.png"));
   check(png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630, "og.png is 1200x630");
   const sitemap = await readFile(join(ROOT, "sitemap.xml"), "utf8");

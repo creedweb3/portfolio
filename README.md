@@ -27,3 +27,11 @@ Needs `playwright-core` (set `PW_CORE` to its folder if it isn't installed here,
 ## Deploy
 
 Static files, served as-is by Cloudflare Pages (`_headers` sets security and cache headers).
+
+## Proof stats
+
+The numbers in the Proof section (GitHub contributions, repos, stars, languages, latest commit, Anime4Nerd users and rating) are written into `index.html` by `node tools/update-stats.mjs`. A GitHub Action (`.github/workflows/stats.yml`) runs it daily and commits any change.
+
+## Sticker photo
+
+`tools/make_sticker.py` cuts the photo out and adds the white outline (needs `pip install rembg`).
