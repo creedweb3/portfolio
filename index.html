@@ -155,6 +155,12 @@
       </header>
 
       <div class="proj-body">
+        <ul class="stats">
+          <li><b>1,000+</b><span>users</span></li>
+          <li><b><span data-stat="rating">5.0</span>/5</b><span>from <span data-stat="ratings">21</span> ratings</span></li>
+          <li><b>143 → 34&nbsp;ms</b><span>per 1080p frame, Apple M2</span></li>
+          <li><b>25 → 57&nbsp;fps</b><span>on Firefox</span></li>
+        </ul>
         <div class="demo proj-media">
         <figure class="scene" aria-label="Anime4Nerd demo: switching it on turns a blurry 480p frame into a sharp 2x frame">
           <div class="phead" aria-hidden="true"><span><b>switch it on</b></span><span>the frame</span></div>
@@ -166,19 +172,20 @@
         </figure>
         <p class="scene-credit">Frame: <i>Bleach</i>, ep 266 © Tite Kubo / Shueisha, TV Tokyo, dentsu, Pierrot.</p>
         </div>
-        <ul class="stats">
-          <li><b>1,000+</b><span>users</span></li>
-          <li><b><span data-stat="rating">5.0</span>/5</b><span>from <span data-stat="ratings">21</span> ratings</span></li>
-          <li><b>143 → 34&nbsp;ms</b><span>per 1080p frame, Apple M2</span></li>
-          <li><b>25 → 57&nbsp;fps</b><span>on Firefox</span></li>
-        </ul>
         <div class="proj-facts">
-          <ul class="points">
-            <li>Video pipeline in <strong>TypeScript, WebGL2 and GLSL</strong> shaders, with HDR and a manga reading mode.</li>
-            <li>Fused shader passes (<span class="nw">39 to 22</span>, up to 18% faster), redraws only changed regions (<span class="nw">3-5x</span> less work on still scenes) and switches models by GPU load.</li>
-            <li>Built the responsive website (self-hosted fonts, WebP, minified CSS) and a serverless support API.</li>
-            <li>Regular releases (v1.6.1, 200+ commits) with automated tests and an esbuild pipeline.</li>
-          </ul>
+          <div class="proj-points">
+            <ul class="points">
+              <li>Video pipeline in <strong>TypeScript, WebGL2 and GLSL</strong> shaders, with HDR and a manga reading mode.</li>
+              <li>Fused shader passes (<span class="nw">39 to 22</span>, up to 18% faster), redraws only changed regions (<span class="nw">3-5x</span> less work on still scenes) and switches models by GPU load.</li>
+            </ul>
+            <details class="more" open>
+              <summary>More detail</summary>
+              <ul class="points">
+                <li>Built the responsive website (self-hosted fonts, WebP, minified CSS) and a serverless support API.</li>
+                <li>Regular releases (v1.6.1, 200+ commits) with automated tests and an esbuild pipeline.</li>
+              </ul>
+            </details>
+          </div>
           <p class="links">
             <a class="btn btn-primary btn-sm" href="https://anime4nerd.com">Website <span aria-hidden="true">↗</span></a>
             <a class="btn btn-sm btn-ghost" href="https://github.com/creedweb3/anime4nerd">GitHub <span aria-hidden="true">↗</span></a>
@@ -205,23 +212,30 @@
         <p class="badge">Live demo</p>
       </header>
       <div class="proj-body">
-        <div class="proj-media">
-          <a class="shot" href="https://thecartroom.com" tabindex="-1" aria-hidden="true">
-            <img src="/assets/img/cartroom-600.webp" srcset="/assets/img/cartroom-600.webp 600w, /assets/img/cartroom-1200.webp 1200w" sizes="(min-width: 1100px) 46vw, (min-width: 860px) 45vw, 100vw" width="1200" height="627" alt="" loading="lazy" decoding="async">
-          </a>
-        </div>
         <ul class="stats">
           <li><b>13</b><span>departments</span></li>
           <li><b>140+</b><span>pages tested</span></li>
           <li><b>7</b><span>screen sizes</span></li>
           <li><b>667</b><span>automated checks</span></li>
         </ul>
+        <div class="proj-media">
+          <a class="shot" href="https://thecartroom.com" tabindex="-1" aria-hidden="true">
+            <img src="/assets/img/cartroom-600.webp" srcset="/assets/img/cartroom-600.webp 600w, /assets/img/cartroom-1200.webp 1200w" sizes="(min-width: 1100px) 46vw, (min-width: 860px) 45vw, 100vw" width="1200" height="627" alt="" loading="lazy" decoding="async">
+          </a>
+        </div>
         <div class="proj-facts">
-          <ul class="points">
-            <li>Responsive Shopify theme in <strong>Liquid, HTML, CSS and JavaScript</strong> for a <span class="nw">13-department</span> store.</li>
-            <li>Password-free demo on Cloudflare Pages, with a build that blocks credential leaks.</li>
-            <li>Headless Playwright tests over 140+ pages at 7 screen sizes, then fixed the responsive bugs they found.</li>
-          </ul>
+          <div class="proj-points">
+            <ul class="points">
+              <li>Responsive Shopify theme in <strong>Liquid, HTML, CSS and JavaScript</strong> for a <span class="nw">13-department</span> store.</li>
+              <li>Password-free demo on Cloudflare Pages, with a build that blocks credential leaks.</li>
+            </ul>
+            <details class="more" open>
+              <summary>More detail</summary>
+              <ul class="points">
+                <li>Headless Playwright tests over 140+ pages at 7 screen sizes, then fixed the responsive bugs they found.</li>
+              </ul>
+            </details>
+          </div>
           <p class="links">
             <a class="btn btn-primary btn-sm" href="https://thecartroom.com">Live demo <span aria-hidden="true">↗</span></a>
             <a class="btn btn-sm btn-ghost" href="https://github.com/creedweb3/TheCartRoom">GitHub <span aria-hidden="true">↗</span></a>

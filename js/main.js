@@ -465,5 +465,12 @@
     e.preventDefault();
   });
 
+  // 7. Work cards on phones: the later bullets fold into "More detail" (open in the HTML, so they show without JS;
+  // closed only below 600px, and opened again when the window grows past it).
+  const phone = matchMedia("(max-width: 599px)");
+  const fold = () => document.querySelectorAll(".proj details.more").forEach((d) => { d.open = !phone.matches; });
+  fold();
+  phone.addEventListener("change", fold);
+
   doc.classList.add("ready");
 })();
