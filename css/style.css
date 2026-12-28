@@ -648,7 +648,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   letter-spacing: .08em; text-transform: uppercase; text-decoration: none; box-shadow: 3px 3px 0 var(--red); transition: transform .15s var(--ease), box-shadow .15s var(--ease); }
 .ln svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 /* The Resume icon is a bitmap used as a mask, so it takes the button's text colour like the logos. */
-.ic-resume { width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: url(/assets/resume-icon.png?v=c15a70d6) center / contain no-repeat; mask: url(/assets/resume-icon.png?v=c15a70d6) center / contain no-repeat; }
+.ic-resume { width: 18px; height: 18px; flex: none; background: currentColor; -webkit-mask: url(/assets/resume-icon.png?v=61b98592) center / contain no-repeat; mask: url(/assets/resume-icon.png?v=61b98592) center / contain no-repeat; }
 .ln a:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 @media (hover: hover) { .ln a:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); } }
 .ln a:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--red); }
