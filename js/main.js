@@ -124,11 +124,11 @@
     reveals.forEach((el) => io.observe(el));
   } else reveals.forEach((el) => el.classList.add("is-in"));
 
-  // Anime4Nerd demo scene: scale the 380x240 drawing to its box, run the loop only on screen,
+  // Anime4Nerd demo scene: scale the 380x240 drawing (its 14px margin cropped off) to its box, run the loop only on screen,
   // and hand over to the visitor once they click the switch.
   document.querySelectorAll(".scene").forEach((sc) => {
     const stage = sc.querySelector(".stage"), inner = sc.querySelector(".in"), sw = sc.querySelector(".sw3-hit");
-    const fit = () => inner.style.setProperty("--s", String(stage.clientWidth / 380));
+    const fit = () => inner.style.setProperty("--s", String(stage.clientWidth / 352));
     addEventListener("resize", fit); fit();
     if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => sc.classList.toggle("run", e.isIntersecting)).observe(sc);
     else sc.classList.add("run");
