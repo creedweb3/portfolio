@@ -9,12 +9,33 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
-<main class="wrap" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:20px">
-  <span class="sq sq-lg" aria-hidden="true"></span>
-  <h1 class="big">404</h1>
-  <p class="contact-sub">This page doesn’t exist.</p>
-  <p><a class="btn btn-primary" href="/">Back to the homepage</a></p>
+<body class="nf">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="/" aria-label="Deep Patel, homepage"><span class="sq" aria-hidden="true"></span>Deep Patel</a>
+  <a class="btn btn-primary btn-sm" href="/cv/">CV <span aria-hidden="true">→</span></a>
+</header>
+
+<main id="main" class="wrap nf-main">
+  <div class="nf-text">
+    <p class="label"><span>404</span> Page not found</p>
+    <h1 class="big">Wrong turn</h1>
+    <p class="contact-sub">This page doesn’t exist. It may have moved, or the address has a typo.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/">Back to the homepage</a>
+      <a class="btn btn-ghost" href="/#work">See my work <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-ghost" href="/#contact">Contact</a>
+    </div>
+  </div>
+  <div class="nf-code" aria-hidden="true"></div>
 </main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>© 2026 Deep Patel · London</p>
+    <a class="link" href="/">Homepage <span aria-hidden="true">→</span></a>
+  </div>
+</footer>
 </body>
 </html>
