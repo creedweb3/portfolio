@@ -48,6 +48,15 @@ try {
   check(meta(/name="twitter:card" content="([^"]+)"/) === "summary_large_image", "twitter card");
   const desc = meta(/<meta name="description" content="([^"]+)"/) || "";
   check(desc.length >= 70 && desc.length <= 300, "meta description length", desc.length);
+  const { createHash } = await import("node:crypto");
+  const headers = await readFile(join(ROOT, "_headers"), "utf8");
+  for (const f of ["index.html", "cv/index.html"]) {
+    const src = await readFile(join(ROOT, f), "utf8");
+    for (const [, code] of src.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      const hash = createHash("sha256").update(code).digest("base64");
+      check(headers.includes(`'sha256-${hash}'`), `CSP allows the inline script in ${f}`);
+    }
+  }
   const png = await readFile(join(ROOT, "og.png"));
   check(png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630, "og.png is 1200x630");
   const sitemap = await readFile(join(ROOT, "sitemap.xml"), "utf8");

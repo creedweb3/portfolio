@@ -1,11 +1,11 @@
-"""Local preview server that tells the browser never to cache, so every reload shows the latest files."""
+"""Local preview server that makes the browser check for changes on every load, so it always shows the latest files."""
 import http.server
 import sys
 
 
 class NoCache(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
 

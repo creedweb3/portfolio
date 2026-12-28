@@ -1,6 +1,10 @@
 // Page behaviour: menu, section label, scroll reveals, word highlight, compare slider, copy email.
 (() => {
   const doc = document.documentElement;
+  doc.classList.add("settling");
+  addEventListener("load", () => {
+    setTimeout(() => { doc.classList.remove("settling"); doc.classList.add("loaded"); }, 150);
+  });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
   // Hero name: split into letters for the rise-in animation.
