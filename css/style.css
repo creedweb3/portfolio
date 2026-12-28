@@ -385,7 +385,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
    760-959: the visual runs the full card width; bullets on the left, buttons and "Built with" on the right.
    960+: visual | facts side by side. From 1100 the facts column starts on the page's side-column line
    (34cqi of the section's .wrap, minus the card border and padding), like the hero, About and Contact.
-   Buttons and "Built with" drop to the bottom of the facts column, so both columns end on one line. Where the visual is
+   Buttons and "Built with" follow the bullets from the top, so no gap opens inside the facts column. Where the visual is
    the shorter side, the numbers move into the visual's column (still right above it) instead of spanning the
    card, so the visual's side is the taller one and the facts can stretch to meet it. */
 #work > .wrap { container-type: inline-size; }
@@ -404,22 +404,23 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .proj-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "points links" "points tech"; column-gap: clamp(28px, 4vw, 48px); container-type: normal; }
   .proj-facts .proj-points { grid-area: points; }
   .proj-facts .links { grid-area: links; margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .proj-facts .proj-tech { grid-area: tech; align-self: end; }
+  .proj-facts .proj-tech { grid-area: tech; align-self: start; }
 }
 @media (min-width: 960px) {
   /* Numbers in the visual's column, right above it (960-1339, where the facts run long). */
   .proj-body { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "stats facts" "media facts"; column-gap: clamp(28px, 3vw, 48px); }
   .proj-body > .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proj-facts { margin-top: 0; display: flex; flex-direction: column; }
-  /* Bullets hang from the top; buttons and "Built with" sit on the visual's bottom line. */
+  /* Bullets, buttons and "Built with" follow each other from the top, so no gap opens inside the column. */
   .proj-facts .proj-points { margin-bottom: 28px; }
-  .proj-facts .links { margin-top: auto; }
 }
 @media (min-width: 1100px) {
   .proj-body { grid-template-columns: minmax(0, 1fr) calc(clamp(340px, 34cqi, 560px) - var(--cp) - 1px); column-gap: var(--side-gap, clamp(32px, 4vw, 72px)); }
-  .proj-body > .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: var(--cp); }
+  .proj-body > .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--cp); }
   .proj-facts .points { max-width: none; }
 }
+/* Four numbers in a row only where each cell is wide enough for its caption on one or two lines. */
+@media (min-width: 1280px) { .proj-body > .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* 1360+: the visual is the taller side, so the numbers span the card as one band (still right above it). */
 @media (min-width: 1360px) { .proj-body { grid-template-areas: "stats stats" "media facts"; } }
 @media (min-width: 1280px) { .proj-facts .points { gap: 14px; } .proj-facts .points li { font-size: var(--t-md, 1.0625rem); } }
@@ -843,14 +844,11 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 /* Narrow side column on small desktops: the small mono size, so each fact stays on one line. */
 @media (min-width: 1100px) and (max-width: 1439px) { .sys-body { font-size: var(--t-xs); } .sys div { gap: 10px; } }
 @media (min-width: 1100px) and (max-width: 1279px) { .sys-body { padding: 16px; } }
-/* Desktop: the card is as tall as the statement, so both share the top and the bottom line. The facts keep their
-   natural spacing; the colour strip is pinned to the card's bottom edge. */
+/* Desktop: the card keeps its natural height and shares the statement's top line, so no empty panel opens inside it. */
 @media (min-width: 1100px) {
-  .about { align-items: stretch; }
-  .sysinfo { display: flex; flex-direction: column; }
-  .sys-body { flex: 1; display: flex; flex-direction: column; }
+  .about { align-items: start; }
   .sys { gap: 8px; }
-  .sysinfo .sys-colors { margin-top: auto; padding-top: 20px; }
+  .sysinfo .sys-colors { padding-top: 20px; }
 }
 .sys-colors { display: flex; gap: 0; margin-top: 16px; }
 .sys-colors i { width: 22px; height: 14px; }
@@ -920,13 +918,12 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
   .used-in .tab { padding: 0 10px; font-size: var(--t-xs); }
 }
 @container (max-width: 599px) {
-  .used-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 4px; }
-  .used-in .tab { margin-right: 0; text-align: left; }
-  .used-in .tab:first-child { grid-column: 1 / -1; }
+  /* Tabs keep their own width and pack into rows, so the chosen one never turns into a full-width bar. */
+  .used-in { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+  .used-in .tab { margin-right: 0; }
   .used-cap { min-height: 3em; }
 }
 @container (max-width: 339px) { .used-in .tab { padding: 0 6px; } }
-@container (max-width: 299px) { .used-in { grid-template-columns: minmax(0, 1fr); } }
 
 /* 5. Timeline marker: a red square that hops to the entry you're reading. */
 .tl { position: relative; }
