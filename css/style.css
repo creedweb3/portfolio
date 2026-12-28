@@ -717,12 +717,14 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .cmd .nb { color: inherit; margin: 0; white-space: nowrap; }
 /* Stats: one row of five on tablets and up (the lead number gets the wider cell); on phones the lead number
    takes a full row, then two rows of two, so there is never a lone tile. */
-.pstats { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr)); gap: 1px; background: #2a2a2a; border: 1px solid #2a2a2a; }
+/* Three GitHub numbers in one even row (on desktop the third starts on the page's side line, which keeps the three
+   near-equal); on small phones the lead number takes a full row, then two. */
+.pstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: #2a2a2a; border: 1px solid #2a2a2a; }
 .pstats li { background: #141414; padding: clamp(14px, 1.6vw, 20px); display: grid; gap: 8px; align-content: start; }
 .pstats b { font-weight: 900; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .pstats li:first-child b { color: var(--red); }
 .pstats li > span { font-size: var(--t-sm); line-height: 1.4; color: var(--muted); text-wrap: balance; }
-@media (max-width: 759px) { .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pstats li:first-child { grid-column: 1 / -1; } }
+@media (max-width: 559px) { .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pstats li:first-child { grid-column: 1 / -1; } }
 /* Heatmap: the SVG scales with its box, so its month labels are sized per width to read at about 11-13px,
    like the rest of the mono text. On narrow screens it scrolls; main.js fades whichever edge has more. */
 .cmd .scroll-hint { display: none; float: right; margin: 0 0 0 12px; color: var(--muted); font-size: var(--t-xs); line-height: 2; }
@@ -739,36 +741,39 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @media (max-width: 1199px) { .heat text { font-size: 9.5px; } }
 @media (max-width: 959px) { .heat text { font-size: 12px; } }
 .heat .l0 { fill: #1c1c1c; } .heat .l1 { fill: #5c1a22; } .heat .l2 { fill: #93212f; } .heat .l3 { fill: #c92a3d; } .heat .l4 { fill: var(--red); }
-/* Languages and commits side by side: both are a command, a note and a boxed list. A subgrid shares the rows,
-   so the notes, the list tops and the column bottoms all line up (the languages box runs down beside the button). */
-.term-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr auto; column-gap: clamp(24px, 4vw, 48px); row-gap: 0; }
-.term-cols > div { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-.term-cols .langs { grid-row: 3 / span 2; }
+/* Languages and commits side by side: both are a command, a note and a boxed list at natural row spacing, so the
+   commands, notes and list tops line up. "All repos on GitHub" sits under the languages and ends level with the
+   commits list, so both columns end on one line with real content, not padding. Phones: one column, languages,
+   then commits, then the button. */
+.term-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "lc rc" "ln rn" "ll rl" "lb rl"; grid-template-rows: auto auto auto 1fr; column-gap: clamp(24px, 4vw, 48px); row-gap: 0; align-items: start; }
+.term-cols .tc-lc { grid-area: lc; } .term-cols .tc-ln { grid-area: ln; } .term-cols .langs { grid-area: ll; }
+.term-cols .tc-rc { grid-area: rc; } .term-cols .tc-rn { grid-area: rn; } .term-cols .push { grid-area: rl; }
+.term-cols .btn { grid-area: lb; justify-self: start; align-self: end; margin-top: 16px; }
 .term-cols .cmd { align-self: end; }
-.term-cols .btn { justify-self: start; margin-top: 16px; }
 /* Desktop: the commits column starts on the page's side line (the line the About card, Experience and Contact
    use): the side width measured on the section's wrap, minus this window's border and padding. */
 #proof > .wrap { container-type: inline-size; }
 @media (min-width: 1100px) {
   .term-cols { grid-template-columns: minmax(0, 1fr) calc(clamp(340px, 34cqi, 560px) - 1px - clamp(18px, 3vw, 32px)); column-gap: var(--side-gap, clamp(32px, 4vw, 72px)); }
+  .pstats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) calc(clamp(340px, 34cqi, 560px) - 1px - clamp(18px, 3vw, 32px) - 1px); }
 }
 @media (max-width: 760px) {
-  .term-cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 18px; }
-  .term-cols > div { display: block; }
-  .term-cols .btn { margin-top: 16px; }
+  .term-cols { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lc" "ln" "ll" "rc" "rn" "rl" "lb"; grid-template-rows: none; }
+  .term-cols .tc-rc { margin-top: 32px; }
+  .term-cols .btn { align-self: start; margin-top: 20px; }
 }
-.langs { display: grid; grid-auto-rows: 1fr; margin-top: 12px; border: 1px solid #2a2a2a; background: #141414; }
+.langs { display: grid; margin-top: 12px; border: 1px solid #2a2a2a; background: #141414; }
 .langs li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 40px; align-items: center; gap: 14px; padding: 12px 16px; font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
 .langs li + li { border-top: 1px solid #2a2a2a; }
 .langs svg { width: 100%; height: 8px; display: block; }
 .langs rect { fill: var(--red); } .langs .track { fill: #242424; }
 .langs b { text-align: right; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
-.push-note { font-size: var(--t-sm); line-height: 1.5; text-wrap: pretty; color: var(--muted); margin-top: 8px; }
+.push-note { font-size: var(--t-sm); line-height: 1.5; text-wrap: balance; color: var(--muted); margin-top: 8px; }
 .push { margin-top: 12px; border: 1px solid #2a2a2a; background: #141414; }
 .push li { display: grid; gap: 6px; padding: 12px 16px; }
 .push li + li { border-top: 1px solid #2a2a2a; }
 .push b { font: 500 var(--t-xs)/1 var(--mono); color: var(--red); text-transform: uppercase; letter-spacing: .06em; }
-.push span { font-size: var(--t-base); line-height: 1.45; text-wrap: pretty; }
+.push span { font-size: var(--t-base); line-height: 1.45; text-wrap: balance; }
 .push time { font: 500 var(--t-xs)/1 var(--mono); color: var(--muted); }
 /* Phones: the Proof window and the facts card run edge to edge, so their content gets the whole screen width
    and starts on the same line as the section title. */
@@ -813,13 +818,14 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 /* Narrow side column on small desktops: the small mono size, so each fact stays on one line. */
 @media (min-width: 1100px) and (max-width: 1439px) { .sys-body { font-size: var(--t-xs); } .sys div { gap: 10px; } }
 @media (min-width: 1100px) and (max-width: 1279px) { .sys-body { padding: 16px; } }
-/* Desktop: the card is as tall as the statement, so both share the top and the bottom line; any extra height
-   goes evenly between the facts, and the colour strip closes the card. */
+/* Desktop: the card is as tall as the statement, so both share the top and the bottom line. The facts keep their
+   natural spacing; the colour strip is pinned to the card's bottom edge. */
 @media (min-width: 1100px) {
   .about { align-items: stretch; }
   .sysinfo { display: flex; flex-direction: column; }
   .sys-body { flex: 1; display: flex; flex-direction: column; }
-  .sysinfo .sys { flex: 1; align-content: space-between; }
+  .sys { gap: 8px; }
+  .sysinfo .sys-colors { margin-top: auto; padding-top: 20px; }
 }
 .sys-colors { display: flex; gap: 0; margin-top: 16px; }
 .sys-colors i { width: 22px; height: 14px; }

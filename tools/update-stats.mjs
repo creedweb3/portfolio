@@ -114,9 +114,10 @@ function langs(list) {
   }).join("");
 }
 
-const put = (html, key, value) => {
+// optional: the number may not be on the page any more (Proof is GitHub-only; the user count is not shown).
+const put = (html, key, value, optional = false) => {
   const re = new RegExp(`(data-stat="${key}"[^>]*>)[^<]*(<)`, "g");
-  if (!re.test(html)) throw new Error(`no data-stat="${key}" in index.html`);
+  if (!re.test(html)) { if (optional) return html; throw new Error(`no data-stat="${key}" in index.html`); }
   return html.replace(re, `$1${esc(value)}$2`);
 };
 const block = (html, key, value) => {
@@ -139,7 +140,7 @@ if (c) {
   html = block(html, "heat", heatmap(c));
 }
 if (s) {
-  html = put(html, "users", s.users);
+  html = put(html, "users", s.users, true);
   html = put(html, "rating", s.rating);
   html = put(html, "ratings", s.ratings);
 }
