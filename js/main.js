@@ -202,7 +202,8 @@
       const max = heat.scrollWidth - heat.clientWidth, left = heat.getBoundingClientRect().left;
       heat.classList.toggle("fade-l", heat.scrollLeft > 2);
       heat.classList.toggle("fade-r", heat.scrollLeft < max - 2);
-      labels.forEach((t) => t.classList.toggle("cut", t.getBoundingClientRect().left < left - 1));
+      const edge = left + (heat.scrollLeft > 2 ? 28 : -1);
+      labels.forEach((t) => t.classList.toggle("cut", t.getBoundingClientRect().left < edge));
     };
     heat.scrollLeft = heat.scrollWidth;
     edges();
