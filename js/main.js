@@ -408,21 +408,35 @@
   // 5. Timeline marker hops to the entry nearest the middle of the screen.
   const tl = document.querySelector(".tl"), mark = tl?.querySelector(".tl-mark");
   if (tl && mark) {
-    const items = [...tl.querySelectorAll(".timeline > li")];
-    let cur = -1, queued = false;
+    const items = [...tl.querySelectorAll(".xp > li")];
+    let cur = -1, target = -1, queued = false, timer = 0;
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const show = (n) => {
+      cur = n;
+      const li = items[n];
+      // The marker covers the role's own hollow square, wherever the CSS puts it.
+      const dot = parseFloat(getComputedStyle(li, "::after").top);
+      mark.style.setProperty("--y", `${(li.offsetTop + (Number.isFinite(dot) ? dot : li.offsetHeight / 2 - 6)).toFixed(0)}px`);
+      items.forEach((x, i) => x.classList.toggle("on", i === n));
+      mark.classList.remove("hop"); void mark.offsetWidth; mark.classList.add("hop");
+    };
+    // A fast scroll can pass several roles at once: the marker still stops on each one in order, briefly.
+    const step = () => {
+      timer = 0;
+      if (cur === target) return;
+      show(cur < 0 || still.matches ? target : cur + Math.sign(target - cur));
+      if (cur !== target) timer = setTimeout(step, 110);
+    };
     const place = () => {
       queued = false;
       const mid = innerHeight * .45;
       let best = 0, dist = Infinity;
       items.forEach((li, i) => { const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < dist) { dist = d; best = i; } });
-      if (best === cur) return;
-      cur = best;
-      const li = items[best];
-      mark.style.setProperty("--y", `${(li.offsetTop + Math.min(30, li.offsetHeight / 2) - 6).toFixed(0)}px`);
-      mark.classList.remove("hop"); void mark.offsetWidth; mark.classList.add("hop");
+      target = best;
+      if (!timer) step();
     };
     addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(place); } }, { passive: true });
-    addEventListener("resize", () => { cur = -1; place(); });
+    addEventListener("resize", () => { cur = -1; clearTimeout(timer); timer = 0; place(); });
     place();
   }
 

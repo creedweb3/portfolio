@@ -591,38 +591,6 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .group svg { width: 14px; height: 14px; }
 }
 
-/* Timeline: date, then role and place, then the description. From 960px the list is one grid shared by every
-   row (subgrid): date | 24px gutter with the rail | role column | gap | description. From 1100px the description
-   column is the page's shared side column (--side), so it starts on the same line as About's card and Contact's
-   links, and from 960px every row has the same height. From 1440px role and place sit on one line, split by a grey square. */
-.timeline { border-top: 1px solid var(--line); }
-.timeline li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.timeline li:not(:has(div > p)) { padding-block: 14px; }
-.when { font: 500 var(--t-xs)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.timeline h3 { font-weight: 700; font-size: clamp(1.05rem, 1.8vw, 1.3rem); letter-spacing: -.01em; line-height: 1.3; }
-/* Place under the role in grey; the "·" between them is kept for screen readers only. */
-.timeline .at { display: block; margin-top: 4px; color: var(--muted); font-weight: 500; font-size: var(--t-base); letter-spacing: 0; }
-.timeline p:not(.when) { color: var(--muted); font-size: var(--t-base); margin-top: 6px; max-width: 60ch; text-wrap: pretty; }
-.timeline .is-tech .when { color: var(--red); }
-.timeline .is-tech h3 { font-weight: 900; }
-@media (min-width: 960px) {
-  .timeline { display: grid; grid-template-columns: 180px 24px max-content clamp(32px, 3vw, 64px) minmax(0, 1fr); }
-  .timeline li { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0; }
-  .timeline li > .when { grid-column: 1; }
-  .timeline li > div { display: contents; }
-  .timeline h3 { grid-column: 3; }
-  .timeline p:not(.when) { grid-column: 5; margin-top: 0; max-width: none; }
-  .timeline li, .timeline li:not(:has(div > p)) { padding-block: 20px; min-height: 96px; }
-}
-@media (min-width: 1100px) {
-  .timeline { grid-template-columns: 180px 24px minmax(0, 1fr) var(--side-gap) var(--side); }
-}
-@media (min-width: 1440px) {
-  .timeline .at { display: inline; margin: 0; }
-  .timeline .at::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 .55em; background: #5a5a5a; vertical-align: .22em; }
-}
-@media (max-width: 759px) { .timeline li { grid-template-columns: 1fr; gap: 6px; } }
-
 /* Contact. Phones and tablets: one column. 1100px and up: heading, line and email on the left,
    the three links stacked on the right, both columns ending on the same line. */
 .contact { padding-bottom: clamp(80px, 9vw, 128px); }
@@ -932,7 +900,38 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 .tl-mark { position: absolute; left: -6px; top: 0; width: 12px; height: 12px; background: var(--red); translate: 0 var(--y, 22px); transition: translate .55s var(--ease); }
 .tl-mark.hop { animation: hop .55s var(--ease); }
 @keyframes hop { 35% { transform: scale(.7, 1.35); } 70% { transform: scale(1.2, .85); } }
-@media (max-width: 759px) { .tl-rail { left: 6px; } .timeline li { padding-left: 24px; } }
+/* Experience, laid out like the Anime4Nerd changelog: a rail on the left, a hollow square beside each role's title, the
+   date in small type after it, and dash points below. The solid red marker covers the role nearest the middle of the
+   screen, and that role's text gets brighter. */
+#experience { position: relative; }
+/* Plain black behind the section. At the top it eases in over the section's own top space (180px, before the
+   heading); at the bottom it starts only below the last role and eases out over 260px behind the top of Contact,
+   whose content is lifted above it. So the grid melts away and back with no edge and never shows behind the roles. */
+#experience::before { content: ""; position: absolute; top: 0; bottom: -260px; left: 0; right: 0; z-index: 0; background: var(--bg); pointer-events: none;
+  -webkit-mask-image: linear-gradient(rgba(0,0,0,0) 0px, rgba(0,0,0,0.04) 29px, rgba(0,0,0,0.15) 56px, rgba(0,0,0,0.35) 85px, rgba(0,0,0,0.6) 112px, rgba(0,0,0,0.82) 140px, rgba(0,0,0,0.95) 162px, rgba(0,0,0,1) 180px, #000 calc(100% - 260px), rgba(0,0,0,1) calc(100% - 260px), rgba(0,0,0,0.95) calc(100% - 234px), rgba(0,0,0,0.82) calc(100% - 203px), rgba(0,0,0,0.6) calc(100% - 161px), rgba(0,0,0,0.35) calc(100% - 122px), rgba(0,0,0,0.15) calc(100% - 81px), rgba(0,0,0,0.04) calc(100% - 42px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(rgba(0,0,0,0) 0px, rgba(0,0,0,0.04) 29px, rgba(0,0,0,0.15) 56px, rgba(0,0,0,0.35) 85px, rgba(0,0,0,0.6) 112px, rgba(0,0,0,0.82) 140px, rgba(0,0,0,0.95) 162px, rgba(0,0,0,1) 180px, #000 calc(100% - 260px), rgba(0,0,0,1) calc(100% - 260px), rgba(0,0,0,0.95) calc(100% - 234px), rgba(0,0,0,0.82) calc(100% - 203px), rgba(0,0,0,0.6) calc(100% - 161px), rgba(0,0,0,0.35) calc(100% - 122px), rgba(0,0,0,0.15) calc(100% - 81px), rgba(0,0,0,0.04) calc(100% - 42px), rgba(0,0,0,0) 100%); }
+#contact > * { position: relative; z-index: 1; }
+#experience > * { position: relative; z-index: 1; }
+.tl { padding-left: 30px; max-width: 82ch; }
+.tl-rail { left: 4px; z-index: 2; }
+/* The marker is the same 9px square as the hollow ones, so it covers each exactly. */
+.tl-mark { left: -4px; width: 9px; height: 9px; }
+.xp { display: grid; gap: 34px; padding: 6px 0; }
+.xp > li { position: relative; }
+.xp > li::after { content: ""; position: absolute; left: -30px; top: 7px; width: 9px; height: 9px; box-sizing: border-box; border: 1px solid #a8a8a8; background: var(--bg); }
+.xp-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.xp-head h3 { font: 700 clamp(1.05rem, 1.6vw, 1.2rem)/1.3 var(--mono); letter-spacing: -.01em; color: #f4f4f4; transition: color .3s; }
+.xp-head .now { font: 600 9px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #000; background: #e8e8e8; padding: 3px 7px; align-self: center; }
+.xp-head time { font: 400 var(--t-xs)/1 var(--mono); color: #8a8a8a; }
+.xp-at { margin-top: 4px; font: 500 var(--t-sm)/1.4 var(--mono); color: #9a9a9a; }
+.xp-pts { display: grid; gap: 10px; margin-top: 14px; }
+.xp-pts li { position: relative; padding-left: 18px; font: 400 var(--t-sm)/1.75 var(--mono); color: #a8a8a8; text-wrap: pretty; transition: color .3s; }
+.xp-pts li::before { content: ""; position: absolute; left: 0; top: .85em; width: 6px; height: 1px; background: #6a6a6a; }
+.xp-pts b { color: #e6e6e6; font-weight: 700; }
+.xp > li.tech h3 { color: #fff; }
+.xp > li.on h3 { color: #fff; }
+.xp > li.on .xp-pts li { color: #d2d2d2; }
+@media (prefers-reduced-motion: reduce) { .xp-head h3, .xp-pts li { transition: none; } }
 
 /* 6. Keyboard shortcuts. */
 /* Key hint: the right-hand cell of the hero's tools strip, mirroring the pause button on the left. */
