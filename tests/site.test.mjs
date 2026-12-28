@@ -69,7 +69,7 @@ try {
   try {
     const cv = execFileSync("pdftotext", [join(ROOT, "cv/Deep_Patel_CV.pdf"), "-"], { encoding: "utf8" });
     check(!/\+44|7459|490787/.test(cv), "CV PDF has no phone number");
-    check(cv.includes("dkpatel24@proton.me"), "CV PDF keeps the email");
+    check(cv.includes("hello@heydeep.dev"), "CV PDF keeps the email");
   } catch { console.log("skip: pdftotext not found"); }
 
   // 2. Each screen size: errors, failed requests, overflow, screenshot.
@@ -147,7 +147,7 @@ try {
   const cvr = await cvp.goto(BASE + "/cv/");
   check(cvr.status() === 200, "CV page loads");
   const cvText = await cvp.locator("main").innerText();
-  check(!/\+44|7459|490787/.test(cvText) && cvText.includes("dkpatel24@proton.me"), "CV page: email, no phone");
+  check(!/\+44|7459|490787/.test(cvText) && cvText.includes("hello@heydeep.dev"), "CV page: email, no phone");
   check(await cvp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "CV page: no sideways scroll");
   check((await cvp.request.get(BASE + "/cv/Deep_Patel_CV.pdf")).ok(), "CV PDF link works");
   const dlCtx = await browser.newContext({ acceptDownloads: true });
