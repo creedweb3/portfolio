@@ -19,6 +19,7 @@ uniform float uTime;
 uniform vec2 uMouse;    // css px, top-left origin
 uniform float uHover;   // 0..1
 uniform vec3 uRip[${MAX_RIPPLES}]; // x, y (css px), start time
+uniform float uTw;      // twinkle strength, fades to 0 when the page is idle
 const float CELL = ${CELL.toFixed(1)};
 const vec3 RED = vec3(1.0, 0.231, 0.306);
 
@@ -34,7 +35,7 @@ void main(){
   float glow = smoothstep(150.0, 0.0, d) * uHover;
 
   float h = hash(cell);
-  float tw = step(0.86, h) * pow(max(0.0, sin(uTime * (0.35 + h * 0.5) + h * 40.0)), 24.0);
+  float tw = uTw * step(0.86, h) * pow(max(0.0, sin(uTime * (0.35 + h * 0.5) + h * 40.0)), 24.0);
 
   float ring = 0.0;
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
@@ -85,7 +86,7 @@ void main(){
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   const u = (n) => gl.getUniformLocation(prog, n);
-  const uRes = u("uRes"), uDpr = u("uDpr"), uTime = u("uTime"), uMouse = u("uMouse"), uHover = u("uHover"), uRip = u("uRip");
+  const uRes = u("uRes"), uDpr = u("uDpr"), uTime = u("uTime"), uMouse = u("uMouse"), uHover = u("uHover"), uRip = u("uRip"), uTw = u("uTw");
   gl.clearColor(0, 0, 0, 0);
 
   const hero = canvas.parentElement;
@@ -99,7 +100,10 @@ void main(){
     draw(performance.now());
   };
 
-  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, hover: 0, active: false, last: 0 };
+  // The grid rests after IDLE ms without pointer activity: the twinkle fades out and drawing stops until the next move or tap.
+  const IDLE = 8000;
+  const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, hover: 0, active: false, last: performance.now() };
+  let tw = 1;
   const ripples = new Float32Array(MAX_RIPPLES * 3).fill(-99);
   let ri = 0;
   const t0 = performance.now();
@@ -117,7 +121,8 @@ void main(){
   });
   hero.addEventListener("pointerleave", () => { mouse.active = false; wake(); });
   hero.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a, button")) return;
+    mouse.last = performance.now();
+    if (e.target.closest("a, button")) { wake(); return; }
     const [x, y] = local(e);
     ripples.set([x, y, (performance.now() - t0) / 1000], ri * 3);
     ri = (ri + 1) % MAX_RIPPLES;
@@ -129,6 +134,7 @@ void main(){
     mouse.x += (mouse.tx - mouse.x) * 0.12;
     mouse.y += (mouse.ty - mouse.y) * 0.12;
     mouse.hover += ((mouse.active ? 1 : 0) - mouse.hover) * 0.06;
+    tw += ((now - mouse.last < IDLE ? 1 : 0) - tw) * 0.08;
 
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uDpr, dpr);
@@ -136,14 +142,21 @@ void main(){
     gl.uniform2f(uMouse, mouse.x, mouse.y);
     gl.uniform1f(uHover, mouse.hover);
     gl.uniform3fv(uRip, ripples);
+    gl.uniform1f(uTw, tw);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   let raf = 0, visible = true;
+  const busy = (now) => {
+    if (now - mouse.last < IDLE || tw > 0.01 || mouse.hover > 0.01) return true;
+    const t = (now - t0) / 1000;
+    for (let i = 0; i < MAX_RIPPLES; i++) if (t - ripples[i * 3 + 2] < 2.4) return true;
+    return false;
+  };
   const loop = (now) => {
     draw(now);
-    raf = visible && !document.hidden && !reduce.matches ? requestAnimationFrame(loop) : 0;
+    raf = visible && !document.hidden && !reduce.matches && busy(now) ? requestAnimationFrame(loop) : 0;
   };
   function wake() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
 
