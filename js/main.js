@@ -58,10 +58,13 @@
 
   // Tools strip under the hero: a pause button for anyone who can't hover to stop it.
   const mq = document.querySelector(".marquee");
-  mq?.querySelector(".mq-pause")?.addEventListener("click", (e) => {
+  const mqBtn = mq?.querySelector(".mq-pause");
+  mqBtn?.addEventListener("click", () => {
     const on = mq.classList.toggle("paused");
-    e.currentTarget.setAttribute("aria-pressed", String(on));
+    mqBtn.setAttribute("aria-pressed", String(on));
   });
+  // A tap or click anywhere else on the strip does the same (on phones it can't be paused by hovering).
+  mq?.addEventListener("click", (e) => { if (!e.target.closest("button, a, .keys")) mqBtn?.click(); });
 
   // Current section: bottom-left label and nav highlight.
   const whereN = document.querySelector(".where-n");

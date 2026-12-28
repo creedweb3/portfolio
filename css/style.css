@@ -187,7 +187,7 @@ ul, ol { padding: 0; list-style: none; }
 .hero-cta .btn { white-space: nowrap; }
 .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; max-width: var(--hero-measure); margin-top: clamp(28px, 3vw, 40px); }
 /* Proof strip: three facts from the Work section, so the first screen shows results, not only claims. */
-.hero-proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--hero-measure); margin-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
+.hero-proof { container-type: inline-size; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: var(--hero-measure); margin-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
 .hero-proof li { display: grid; align-content: start; gap: 6px; padding: 16px 16px 0 0; }
 .hero-proof li + li { padding-left: clamp(14px, 1.6vw, 24px); border-left: 1px solid var(--line); }
 .hero-proof b { font-weight: 900; font-size: clamp(1.6rem, 2.6vw, 2.75rem); line-height: 1; letter-spacing: -.03em; color: var(--fg); white-space: nowrap; }
@@ -215,8 +215,8 @@ ul, ol { padding: 0; list-style: none; }
 .marquee { position: relative; display: flex; overflow: hidden; border-block: 1px solid var(--line); background: var(--panel); color: var(--muted); }
 .marquee-track { display: flex; align-items: center; width: max-content; gap: 28px; padding: 16px 0; animation: slide 60s linear infinite; will-change: transform; }
 .marquee.paused .marquee-track { animation-play-state: paused; }
-@media (hover: hover) { .marquee:hover .marquee-track { animation-play-state: paused; } }
-.marquee span { font-weight: 700; font-size: clamp(1.1rem, 2.2vw, 1.6rem); line-height: 1.2; text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; }
+@media (hover: hover) { .marquee:hover .marquee-track { animation-play-state: paused; } .marquee { cursor: pointer; } }
+.marquee span { font-weight: 700; font-size: clamp(1rem, 1.4vw, 1.375rem); line-height: 1.2; text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; }
 .marquee i { width: 8px; height: 8px; background: var(--red); flex: none; }
 .mq-pause { position: relative; z-index: 1; flex: none; display: none; place-items: center; width: 56px; align-self: stretch; padding: 0; border: 0; border-right: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
 .js .mq-pause { display: grid; }
@@ -293,12 +293,16 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .seen .me { animation: none; }
 .seen .stick { animation: bob var(--bt, 5s) ease-in-out var(--bd, 0s) infinite alternate; }
 @media (prefers-reduced-motion: reduce) { .stick, .me { animation: none; } }
+/* Wide screens (1440px+): "London, UK" sits on the photo's right shoulder, clear of the face. */
+@media (min-width: 1440px) { .t2 { top: 24%; right: 4px; } }
 /* Below desktop the hero is only as tall as its content. Tablets (600-999) keep the photo beside the text. */
 @media (max-width: 999px) {
   .hero { min-height: 0; }
   .hero-in { padding-block: 48px 56px; }
   /* Captions break before their last word at every width here, so all three read as two even lines. */
   .hero-proof li > span > span:last-child { display: block; }
+  /* ...unless the strip is wide enough for every caption on one line. */
+  @container (min-width: 400px) { .hero-proof li > span { font-size: .68rem; letter-spacing: .04em; white-space: nowrap; } .hero-proof li > span > span:last-child { display: inline; } }
   .t1, .t3 { left: 0; } .t2, .t4 { right: 4px; }
   /* Buttons: two side by side, the email across both, so no button is left alone on a row. */
   .hero { --hero-measure: none; }
