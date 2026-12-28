@@ -5,7 +5,7 @@ Personal portfolio site. Plain HTML, CSS and JavaScript with a small WebGL hero 
 ## Run locally
 
 ```bash
-python3 -m http.server 4321
+python3 tools/serve.py 4321
 ```
 
 Then open http://localhost:4321.
