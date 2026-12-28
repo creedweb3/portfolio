@@ -273,7 +273,7 @@
             <ul class="langs" aria-label="Languages by bytes of code across my public repos"><!-- langs:start --><li><span>HTML</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="14.6" height="6"/></svg><b>15%</b></li><li><span>JavaScript</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="13.1" height="6"/></svg><b>13%</b></li><li><span>GLSL</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="11.9" height="6"/></svg><b>12%</b></li><li><span>QML</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="11.5" height="6"/></svg><b>12%</b></li><li><span>TypeScript</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="11.3" height="6"/></svg><b>11%</b></li><li><span>Other</span><svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" class="track"/><rect width="37.6" height="6"/></svg><b>38%</b></li><!-- langs:end --></ul>
           </div>
           <div>
-            <p class="cmd" aria-hidden="true"><span>$</span> git log -1 # newest 3 repos</p>
+            <p class="cmd" aria-hidden="true"><span>$</span> ls -t | head -3 | xargs -I{} git -C {} log -1</p>
             <p class="push-note">The latest commit in each of my three most recently updated GitHub repos.</p>
             <ol class="push"><!-- push:start --><li><b>dotfiles</b><span>fix(ci): list .claude in links.conf so the link check passes</span><time datetime="2026-12-28">28 Dec 2026</time></li><li><b>portfolio</b><span>Refresh proof stats</span><time datetime="2026-12-28">28 Dec 2026</time></li><li><b>anime4nerd</b><span>docs(readme): made by Creed</span><time datetime="2026-12-28">28 Dec 2026</time></li><!-- push:end --></ol>
             <a class="btn btn-sm btn-ghost" href="https://github.com/creedweb3">All repos on GitHub <span aria-hidden="true">↗</span></a>
@@ -295,7 +295,16 @@
 <section id="stack" class="sec" aria-labelledby="stack-h" data-where="04|Stack">
   <div class="wrap">
     <div class="sec-head"><p class="label" aria-hidden="true"><span>04</span> Tools I use</p><h2 class="title" id="stack-h">Stack</h2></div>
-    <p class="stack-hint js-only">Click a card to scatter it. <button class="btn btn-sm btn-ghost" type="button" data-scatter>Scatter all <span aria-hidden="true">↯</span></button></p>
+    <div class="stack-hint js-only">
+      <div class="used-in" role="group" aria-label="Show the tools used in a project">
+        <button class="tab" type="button" aria-pressed="true" data-proj="">all</button>
+        <button class="tab" type="button" aria-pressed="false" data-proj="Anime4Nerd">anime4nerd</button>
+        <button class="tab" type="button" aria-pressed="false" data-proj="The Cart Room">the-cart-room</button>
+        <button class="tab" type="button" aria-pressed="false" data-proj="Minimalist Finance">minimalist-finance</button>
+        <button class="tab" type="button" aria-pressed="false" data-proj="Cat Chaos">cat-chaos</button>
+      </div>
+      <p class="used-cap" aria-live="polite">Pick a project, or hover a tool to see where it's used.</p>
+    </div>
     <div class="stack">
       <div class="group reveal">
         <h3>Front-end<span aria-hidden="true">06</span></h3>

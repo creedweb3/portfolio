@@ -251,20 +251,41 @@
     });
   }
 
-  // 4. Scatter the stack: click a card (or the button) and its items fly apart, then spring back.
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const scatter = (g) => {
-    if (calm) return;
-    g.querySelectorAll("li").forEach((li) => {
-      li.style.setProperty("--sx", `${rnd(-140, 140).toFixed(0)}px`);
-      li.style.setProperty("--sy", `${rnd(-90, 90).toFixed(0)}px`);
-      li.style.setProperty("--sr", `${rnd(-45, 45).toFixed(0)}deg`);
-    });
-    g.classList.add("scatter");
-    clearTimeout(g._s); g._s = setTimeout(() => g.classList.remove("scatter"), 420);
+  // 4. "Used in": pick a project to light up its tools, or hover / tap / focus a tool to see which projects use it.
+  {
+  const USED = {
+    "Anime4Nerd": ["TypeScript", "WebGL2 & GLSL", "Responsive design", "Browser extensions", "esbuild", "Node.js test runner", "Serverless functions"],
+    "The Cart Room": ["CSS3 & BEM", "JavaScript (ES6+)", "Responsive design", "Shopify Liquid", "Cloudflare Pages", "Playwright"],
+    "Minimalist Finance": ["TypeScript", "React Native", "Supabase", "PostgreSQL"],
+    "Cat Chaos": ["HTML5", "CSS3 & BEM", "JavaScript (ES6+)"],
   };
-  document.querySelectorAll(".stack .group").forEach((g) => g.addEventListener("click", () => scatter(g)));
-  document.querySelector("[data-scatter]")?.addEventListener("click", () => document.querySelectorAll(".stack .group").forEach(scatter));
+  // Tools not in a listed project get their own line.
+  const NOTE = {
+    "Arch Linux": "my daily OS, with Hyprland",
+    "Git & GitHub": "every project's code and history",
+    "Chrome DevTools": "debugging and performance on every project",
+    "Claude Code": "AI-assisted coding",
+  };
+  ["Node.js", "Express", "Python", "Java", "MongoDB", "SQL", "REST & GraphQL APIs", "React"].forEach((t) => { NOTE[t] = "learned at uni, used in side projects"; });
+  const tools = [...document.querySelectorAll(".stack li")], cap = document.querySelector(".used-cap"), projBtns = [...document.querySelectorAll("[data-proj]")];
+  const name = (li) => li.textContent.trim();
+  const where = (n) => Object.keys(USED).filter((p) => USED[p].includes(n));
+  let current = "";
+  const say = (t) => { if (cap && cap.textContent !== t) cap.textContent = t; };
+  const choose = (p) => {
+    current = p;
+    projBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.proj === p)));
+    tools.forEach((li) => { const on = !!p && USED[p].includes(name(li)); li.classList.toggle("hit", on); li.classList.toggle("dim", !!p && !on); });
+    say(p ? `${p} uses ${USED[p].length} of these.` : "Pick a project, or hover a tool to see where it's used.");
+  };
+  const point = (li) => { const u = where(name(li)); say(`${name(li)}: ${u.length ? "used in " + u.join(", ") : NOTE[name(li)] || "part of my toolkit"}.`); };
+  projBtns.forEach((b) => b.addEventListener("click", () => choose(b.dataset.proj)));
+  tools.forEach((li) => {
+    li.tabIndex = 0;
+    ["mouseenter", "focus", "click"].forEach((ev) => li.addEventListener(ev, () => point(li)));
+    li.addEventListener("mouseleave", () => choose(current));
+  });
+  }
 
   // 5. Timeline marker hops to the entry nearest the middle of the screen.
   const tl = document.querySelector(".tl"), mark = tl?.querySelector(".tl-mark");
