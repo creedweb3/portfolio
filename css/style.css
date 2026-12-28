@@ -294,20 +294,57 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @media (max-width: 359px) { .hero-cta { grid-template-columns: 1fr; } .status { font-size: .68rem; letter-spacing: .05em; } }
 
 /* Projects */
-.proj { border: 1px solid var(--line); background: var(--panel); margin-bottom: 40px; transition: border-color .25s; }
-.proj:hover { border-color: #3a3a3a; }
+/* Card frame. --cp is the card's inner padding; on phones the cards run edge to edge, so their content
+   lines up with the section title instead of sitting inside a second gutter. */
+.proj, .minor > li { --cp: clamp(20px, 2.6vw, 40px); border: 1px solid var(--line); background: var(--panel); transition: border-color .25s; }
+.proj { margin-bottom: clamp(20px, 2.4vw, 32px); }
 .proj-feat { border-color: #333; }
-.proj-head { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 22px clamp(18px, 3vw, 32px); border-bottom: 1px solid var(--line); }
-.proj-n { font: 500 .85rem/1 var(--mono); color: var(--red); }
-.proj h3 { font-weight: 900; font-size: clamp(1.6rem, 3.6vw, 2.6rem); line-height: 1.05; letter-spacing: -.03em; }
+.proj:focus-within, .minor > li:focus-within { border-color: #3a3a3a; }
+@media (hover: hover) { .proj:hover, .minor > li:hover { border-color: #3a3a3a; } }
+/* Head: number and badge share a meta line, the title sits under them, so the card has one left edge. */
+.proj-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 24px; padding: clamp(20px, 2.4vw, 32px) var(--cp); border-bottom: 1px solid var(--line); }
+.proj-head .proj-n { grid-area: 1 / 1; }
+.proj-head .badge { grid-area: 1 / 2; }
+.proj-head > div { grid-area: 2 / 1 / 3 / 3; }
+.proj-n { display: flex; align-items: center; gap: 12px; font: 500 .75rem/1 var(--mono); letter-spacing: .14em; color: var(--red); }
+.proj-n::after { content: ""; width: 32px; height: 1px; background: currentColor; opacity: .6; }
+.proj h3 { font-weight: 900; font-size: clamp(1.75rem, 3.2vw, 2.75rem); line-height: 1.05; letter-spacing: -.03em; }
 .proj h3 a { text-decoration: none; }
 .proj h3 a span { color: var(--red); display: inline-block; transition: transform .2s var(--ease); }
-.proj h3 a:hover span { transform: translate(3px, -3px); }
-.proj-kind { margin-top: 6px; color: var(--muted); font-size: .95rem; }
-.badge { font: 500 .78rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 8px 10px; border: 1px solid var(--red); color: var(--red); white-space: nowrap; }
-.proj-body { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); padding: clamp(18px, 3vw, 32px); align-items: start; }
-@media (max-width: 1099px) { .proj-body { grid-template-columns: 1fr; } }
-@media (max-width: 520px) { .proj-body { padding: 16px 14px; } .stats li { padding: 12px; } .stats b { font-size: 1.12rem; } .proj-head { grid-template-columns: auto 1fr; } .badge { grid-column: 2; justify-self: start; } }
+.proj h3 a:focus-visible span { transform: translate(3px, -3px); }
+@media (hover: hover) { .proj h3 a:hover span { transform: translate(3px, -3px); } }
+.proj-kind { margin-top: 8px; color: var(--muted); font-size: 1rem; }
+.badge { justify-self: end; font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 8px 10px; border: 1px solid var(--red); color: var(--red); white-space: nowrap; }
+
+/* Body. Phones and small tablets: one column (media, tools, then the facts).
+   860-1099: media beside the numbers and tools, bullets and buttons under both.
+   1100+: media and tools on the left, facts on the right; the featured card moves its tools
+   to the right from 1440, where its demo is tall enough to need the extra weight there. */
+.proj-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "tech" "text"; column-gap: clamp(32px, 3.4vw, 56px); padding: var(--cp); }
+.proj-media { grid-area: media; min-width: 0; }
+.proj-tech { grid-area: tech; min-width: 0; margin-top: 16px; }
+.proj-text { grid-area: text; min-width: 0; margin-top: 32px; }
+.points { max-width: 68ch; }
+@media (min-width: 860px) and (max-width: 1099px) {
+  .proj-body { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; grid-template-areas: "media stats" "media tech" "media ." "points points" "links links"; }
+  .proj-text { display: contents; }
+  .proj-body .stats { grid-area: stats; margin: 0; } .proj-body .points { grid-area: points; margin-top: 32px; } .proj-body .links { grid-area: links; }
+  .proj-tech { margin-top: 24px; }
+  .proj-body .stats b { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
+}
+@media (min-width: 1100px) {
+  .proj-body { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "media text" "tech text" ". text"; }
+  .proj-text { margin-top: 0; }
+  .proj-tech { margin-top: 20px; }
+}
+@media (min-width: 1440px) {
+  .proj-feat .proj-body { grid-template-areas: "media text" "media tech" "media ."; }
+  .proj-feat .proj-tech { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+}
+@media (max-width: 559px) {
+  .proj, .minor > li { --cp: var(--pad); margin-inline: calc(var(--pad) * -1); border-inline-width: 0; }
+  .proj .stats li { padding: 12px; }
+}
 
 /* Anime4Nerd demo: the "switch it on" scene from anime4nerd.com, copied as is (a fixed 380x240
    drawing scaled to fit, 7 s loop). Only its colours change: off is grey, on is the site's red. */
@@ -367,37 +404,37 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .scene.manual.is-on .onn { opacity: 1; }
 .scene.manual.is-on .rs { color: var(--ok3); border-color: rgba(var(--g), .6); }
 @media (prefers-reduced-motion: reduce) { .scene:not(.manual) .in * { animation: none; } .scene:not(.manual) .cur { opacity: 0; } }
-.scene-credit { margin: 10px 0 0; font-size: .7rem; color: #8a8a8a; }
+.scene-credit { margin: 12px 0 0; font-size: .75rem; color: #8a8a8a; }
 
-.proj-media { min-width: 0; }
-.proj-media .built { margin: 18px 0 8px; font: 500 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.built { margin: 0 0 8px; font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
 .shot { display: block; border: 1px solid var(--line); overflow: hidden; border-radius: 14px; }
 .shot img { display: block; width: 100%; transition: transform .6s var(--ease); }
-.shot:hover img { transform: scale(1.03); }
+@media (hover: hover) { .shot:hover img { transform: scale(1.03); } }
 
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 22px; }
-.stats li { background: var(--panel-2); padding: 14px 16px; display: grid; gap: 6px; }
-.stats b { font-weight: 900; font-size: clamp(1.25rem, 2.2vw, 1.6rem); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.stats li > span { font-size: .82rem; color: var(--muted); }
-.points { display: grid; gap: 10px; margin-bottom: 20px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 24px; }
+.stats li { background: var(--panel-2); padding: 16px; display: grid; gap: 6px; align-content: start; }
+.stats b { font-weight: 900; font-size: clamp(1.05rem, 4.6vw, 1.6rem); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats li > span { font-size: .875rem; color: var(--muted); }
+.points { display: grid; gap: 12px; }
 .points li { position: relative; padding-left: 20px; color: #d6d6d6; font-size: 1rem; }
 .points li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--red); }
 .points strong { color: var(--fg); font-weight: 700; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tags li { font: 500 .74rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 7px 9px; border: 1px solid #333; color: #cfcfcf; }
-.proj-text { container-type: inline-size; }
-.links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 12px; margin-top: 24px; }
-.links .btn-sm { padding: 0 13px; justify-content: center; }
+.tags li { font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border: 1px solid #333; color: #cfcfcf; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+.links .btn-sm { padding: 0 12px; justify-content: center; }
 /* Four buttons that don't fit on one row become an even 2 x 2 grid instead of 3 + 1. */
-@container (max-width: 470px) { .links:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; } }
+@media (max-width: 559px) { .links:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.minor { display: grid; gap: 20px; }
-.minor > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 22px clamp(18px, 3vw, 32px); border: 1px solid var(--line); background: var(--panel); transition: border-color .25s; }
-.minor > li:hover { border-color: #3a3a3a; }
-.minor h3 { font-weight: 900; font-size: clamp(1.3rem, 2.4vw, 1.7rem); letter-spacing: -.02em; line-height: 1.15; }
-.minor p { color: var(--muted); font-size: .98rem; }
-.minor .tags { justify-content: flex-end; }
-@media (max-width: 1000px) { .minor > li { grid-template-columns: auto 1fr; } .minor .tags { grid-column: 2; justify-content: flex-start; } }
+/* Smaller projects: two equal cards side by side from 760px, built like the big ones
+   (number, title, line, then the tools on one shared bottom line). */
+.minor { display: grid; gap: clamp(20px, 2.4vw, 32px); }
+@media (min-width: 760px) { .minor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.minor > li { display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 32px) var(--cp) var(--cp); }
+.minor .proj-n { margin-bottom: 16px; }
+.minor h3 { font-weight: 900; font-size: clamp(1.4rem, 2.2vw, 1.85rem); letter-spacing: -.02em; line-height: 1.1; }
+.minor p { margin-top: 8px; color: var(--muted); font-size: 1rem; }
+.minor .tags { margin-top: auto; padding-top: 24px; }
 
 /* Stack: four cards in a 2 x 2 grid, each row of cards ending on one line. On wide screens the tool lists run in
    two (then three) columns so the cards fill the width; phones get one card per row with a two-column list. */
