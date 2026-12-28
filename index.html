@@ -151,7 +151,7 @@
       </header>
 
       <div class="proj-body">
-        <div class="demo">
+        <div class="demo proj-media">
         <figure class="scene" aria-label="Anime4Nerd demo: switching it on turns a blurry 480p frame into a sharp 2x frame">
           <div class="phead" aria-hidden="true"><span><b>switch it on</b></span><span>the frame</span></div>
           <div class="stage"><div class="in s3">
@@ -162,6 +162,10 @@
         </figure>
         <p class="scene-cap"><span>480p, scaled 2× live on the GPU by the extension's own pipeline.</span> <a href="https://anime4nerd.com">Full popup demo <span aria-hidden="true">↗</span></a></p>
         <p class="scene-credit">Frame: <i>Bleach</i>, ep 266 © Tite Kubo / Shueisha, TV Tokyo, dentsu, Pierrot.</p>
+          <p class="built" aria-hidden="true">Built with</p>
+          <ul class="tags" aria-label="Built with">
+            <li>TypeScript</li><li>WebGL2</li><li>GLSL</li><li>esbuild</li><li>Serverless</li>
+          </ul>
         </div>
 
         <div class="proj-text">
@@ -176,9 +180,6 @@
             <li>Fused shader passes (39 to 22, up to 18% faster), redraws only changed regions (3-5x less work on still scenes) and switches models by GPU load.</li>
             <li>Built the responsive website (self-hosted fonts, WebP, minified CSS) and a serverless support API.</li>
             <li>Regular releases (v1.6.1, 200+ commits) with automated tests and an esbuild pipeline.</li>
-          </ul>
-          <ul class="tags" aria-label="Built with">
-            <li>TypeScript</li><li>WebGL2</li><li>GLSL</li><li>esbuild</li><li>Serverless</li>
           </ul>
           <p class="links">
             <a class="btn btn-primary btn-sm" href="https://anime4nerd.com">Website <span aria-hidden="true">↗</span></a>
