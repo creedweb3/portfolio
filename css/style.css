@@ -340,8 +340,9 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
 /* Four buttons that don't fit on one row become an even 2 x 2 grid instead of 3 + 1. */
 @container (max-width: 470px) { .links:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 300px; } }
 
-.minor { display: grid; border-top: 1px solid var(--line); }
-.minor > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.minor { display: grid; gap: 20px; }
+.minor > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 22px clamp(18px, 3vw, 32px); border: 1px solid var(--line); background: var(--panel); transition: border-color .25s; }
+.minor > li:hover { border-color: #3a3a3a; }
 .minor h3 { font-weight: 900; font-size: clamp(1.3rem, 2.4vw, 1.7rem); letter-spacing: -.02em; line-height: 1.15; }
 .minor p { color: var(--muted); font-size: .98rem; }
 .minor .tags { justify-content: flex-end; }
