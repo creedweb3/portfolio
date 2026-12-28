@@ -219,7 +219,7 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
 .t4 { --r: 3deg; right: -30px; bottom: 0; --td: .45s; --bt: 6s; --bd: -2s; }
 .js .me.reveal:not(.is-in) .stick { --s: .6; --o: 0; }
 @media (prefers-reduced-motion: reduce) { .stick { transition: none; animation: none; } }
-@media (max-width: 860px) { .t1 { left: 0; } .t2 { right: 0; } .t3 { left: 0; } .t4 { right: 0; } .me { padding: 56px 0 100px; } }
+@media (max-width: 860px) { .t1 { left: 0; } .t2 { right: 0; } .t3 { left: 0; bottom: 60px; } .t4 { right: 0; } .me { padding: 56px 0 116px; } }
 @media (max-width: 860px) {
   .about { grid-template-columns: 1fr; }
   .me { position: relative; top: 0; max-width: 360px; margin: 0 auto; width: calc(100% - 32px); }
