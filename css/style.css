@@ -340,72 +340,80 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .proj-feat { border-color: #333; }
 .proj:focus-within, .minor > li:focus-within { border-color: #3a3a3a; }
 @media (hover: hover) { .proj:hover, .minor > li:hover { border-color: #3a3a3a; } }
-/* Head: a small index line, then the title with its badge beside it, then the one-line kind.
-   Everything starts on the card's one left edge. */
-.proj-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n n" "t b" "k k"; align-items: center; column-gap: 24px; padding: clamp(20px, 2vw, 28px) var(--cp) clamp(20px, 2vw, 26px); border-bottom: 1px solid var(--line); }
+/* Head: one line holds the index, the title and the badge; the kind line sits under it on the card's
+   left edge. Small phones move the badge under the kind so the title keeps its width. */
+.proj-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "n t b" "k k k"; align-items: baseline; column-gap: 16px; padding: clamp(20px, 2vw, 26px) var(--cp) clamp(18px, 1.8vw, 24px); border-bottom: 1px solid var(--line); }
 .proj-head > div { display: contents; }
-.proj-head .proj-n { grid-area: n; margin-bottom: 12px; }
+.proj-head .proj-n { grid-area: n; }
 .proj-head h3 { grid-area: t; }
 .proj-head .badge { grid-area: b; }
 .proj-head .proj-kind { grid-area: k; }
-.proj-n { display: flex; align-items: center; gap: 12px; font: 500 .75rem/1 var(--mono); letter-spacing: .14em; color: var(--red); }
-.proj-n::after { content: ""; width: 32px; height: 1px; background: currentColor; opacity: .6; }
+.proj-n { display: inline-flex; align-items: center; gap: 10px; font: 500 var(--t-xs)/1 var(--mono); letter-spacing: .14em; color: var(--red); }
+.proj-n::after { content: ""; width: 20px; height: 1px; background: currentColor; opacity: .6; }
 .proj h3 { font-weight: 900; font-size: clamp(1.75rem, 3vw, 2.6rem); line-height: 1.05; letter-spacing: -.03em; }
-.proj h3 a { text-decoration: none; }
+.proj h3 a { display: inline-block; padding-block: 4px; text-decoration: none; }
 .proj h3 a span { color: var(--red); display: inline-block; transition: transform .2s var(--ease); }
 .proj h3 a:focus-visible span { transform: translate(3px, -3px); }
 @media (hover: hover) { .proj h3 a:hover span { transform: translate(3px, -3px); } }
-@media (pointer: coarse) { .proj h3 a { display: inline-block; padding-block: 4px; } }
-.proj-kind { margin-top: 8px; color: var(--muted); font-size: 1rem; }
-.badge { justify-self: end; font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 8px 10px; border: 1px solid var(--red); color: var(--red); white-space: nowrap; }
+.proj-kind { margin-top: 6px; color: var(--muted); font-size: var(--t-base); }
+.proj .nw { white-space: nowrap; }
+.badge { justify-self: end; font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 8px 10px; border: 1px solid var(--red); color: var(--red); white-space: nowrap; }
+@media (max-width: 479px) {
+  .proj-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "n t" "k k" "b b"; column-gap: 12px; }
+  .proj-head .badge { justify-self: start; margin-top: 14px; }
+}
 
-/* Body. Both cards follow one rule: the visual opens the body on the left, "Built with" always closes
-   the facts column (bullets, buttons, then tools under a hairline), and the numbers come before the bullets.
-   Where the numbers sit is picked per width so the two columns end together instead of leaving a hole:
-   L = under the visual, S = a strip across the top, R = at the top of the facts. The demo is taller than
-   the Cart Room screenshot, so the two cards switch at different widths. Widths and ratios were measured
-   with headless Playwright to keep the column bottoms close (mostly within 60px). */
-.proj-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "media" "stats" "facts"; column-gap: clamp(28px, 3.4vw, 56px); padding: var(--cp); }
+/* Body: one template for both cards at every width.
+   Phones: visual, numbers (2 x 2), bullets, buttons, "Built with".
+   760-1099: the visual runs the full card width (the demo is never squeezed), the numbers make one row of
+   four under it, then bullets on the left and buttons + "Built with" on the right.
+   1100+: visual | facts. The facts column starts on the page's side-column line (the same x as the right-hand
+   column of the hero, About and Contact): --side is resolved against the section's .wrap (34cqi), minus the
+   card's border and padding. The numbers make the row of four across the card above both columns
+   (1100-1539), then head the facts column (1540+). */
+#work > .wrap { container-type: inline-size; }
+.proj-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "stats" "media" "facts"; padding: var(--cp); }
+.proj-body > .stats { grid-area: stats; margin: 0 0 24px; }
 .proj-media { grid-area: media; min-width: 0; }
-.proj-body > .stats { grid-area: stats; margin: 28px 0 0; }
 .proj-facts { grid-area: facts; min-width: 0; margin-top: 28px; container-type: inline-size; }
 .proj-tech { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+@media (max-width: 759px) {
+  .proj-body { grid-template-areas: "media" "stats" "facts"; }
+  .proj-body > .stats { margin: 28px 0 0; }
+}
 @media (min-width: 760px) {
-  .proj-body { --mf: 1fr; grid-template-columns: minmax(0, var(--mf)) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "media facts" "stats facts" ". facts"; }
-  .proj-body > .stats { margin-top: 24px; }
-  .proj-facts { margin-top: 0; }
+  .proj-body > .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .proj-body .stats b { font-size: clamp(1.05rem, 2.2vw, 1.6rem); }
 }
-@media (min-width: 900px) { .proj-body { --mf: 1.2fr; } }
-@media (min-width: 1040px) { .proj-feat .proj-body { --mf: 1.35fr; } }
-/* S: the numbers as one strip of four across the card (demo card 1100-1399, Cart Room from 1180). */
-@media (min-width: 1100px) and (max-width: 1399px) {
-  .proj-feat .proj-body { --mf: 1fr; grid-template-rows: auto auto; grid-template-areas: "stats stats" "media facts"; }
-  .proj-feat .proj-body > .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 28px; }
+@media (min-width: 760px) and (max-width: 1099px) {
+  .proj-body { grid-template-areas: "media" "stats" "facts"; }
+  .proj-body > .stats { margin: 28px 0 0; }
+  .proj-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "points links" "points tech" "points ."; column-gap: clamp(28px, 4vw, 48px); container-type: normal; }
+  .proj-facts .points { grid-area: points; }
+  .proj-facts .links { grid-area: links; margin-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proj-facts .proj-tech { grid-area: tech; }
 }
-@media (min-width: 1180px) {
-  .proj:not(.proj-feat) .proj-body { --mf: 1.35fr; grid-template-rows: auto auto; grid-template-areas: "stats stats" "media facts"; }
-  .proj:not(.proj-feat) .proj-body > .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 28px; }
+@media (min-width: 1100px) {
+  .proj-body { grid-template-columns: minmax(0, 1fr) calc(clamp(340px, 34cqi, 560px) - var(--cp) - 1px); grid-template-areas: "stats stats" "media facts"; column-gap: var(--side-gap, clamp(32px, 4vw, 72px)); align-items: start; }
+  .proj-body > .stats { margin: 0 0 var(--cp); }
+  .proj-facts { margin-top: 0; }
+  .proj-facts .points { max-width: none; }
+  /* The shorter column (the facts beside the tall demo, the screenshot beside the longer facts) travels with
+     the page while the taller one scrolls past, so no column sits beside empty space on screen. */
+  .proj-media, .proj-facts { position: sticky; top: 88px; }
 }
-/* R: the numbers head the facts column (demo card from 1400, where the demo is tall enough to need them there). */
-@media (min-width: 1400px) {
-  .proj-feat .proj-body { --mf: 1.35fr; grid-template-areas: "media stats" "media facts" "media ."; }
-  .proj-feat .proj-body > .stats { margin: 0 0 24px; }
-  .proj:not(.proj-feat) .proj-body { --mf: 1.2fr; }
+@media (min-width: 1280px) { .proj-facts .points { gap: 14px; } .proj-facts .points li { font-size: var(--t-md, 1.0625rem); } }
+/* 1540+: the demo is so tall that the numbers move to the head of the facts column (2 x 2), in both cards,
+   so the two columns end close together. */
+@media (min-width: 1540px) {
+  .proj-body { grid-template-areas: "media stats" "media facts" "media ."; grid-template-rows: auto auto 1fr; }
+  .proj-body > .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 28px; }
+  .proj-facts { position: static; }
 }
-@media (min-width: 1600px) { .proj-feat .proj-body { --mf: 1.2fr; } .proj:not(.proj-feat) .proj-body { --mf: .9fr; } }
-@media (min-width: 1800px) { .proj-feat .proj-body { --mf: 1fr; } }
 @media (max-width: 759px) {
   .proj, .minor > li { --cp: var(--pad); margin-inline: calc(var(--pad) * -1); border-inline-width: 0; }
 }
-@media (max-width: 479px) {
-  .proj .stats li { padding: 12px; }
-  /* Small phones: the badge moves up to the index line so the title keeps the full width. */
-  .proj-head { grid-template-areas: "n b" "t t" "k k"; }
-  .proj-head { row-gap: 12px; }
-  .proj-head .proj-n { margin-bottom: 0; }
-  .proj-head .proj-kind { margin-top: -4px; }
-}
+@media (max-width: 479px) { .proj .stats li { padding: 12px; } }
 
 /* Anime4Nerd demo: the "switch it on" scene from anime4nerd.com, copied as is (a fixed 380x240
    drawing scaled to fit, 7 s loop). Only its colours change: off is grey, on is the site's red. */
@@ -467,7 +475,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @media (prefers-reduced-motion: reduce) { .scene:not(.manual) .in * { animation: none; } .scene:not(.manual) .cur { opacity: 0; } }
 .scene-credit { margin: 12px 0 0; font-size: .75rem; color: #8a8a8a; }
 
-.built { margin: 0 0 8px; font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+.built { margin: 0 0 8px; font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
 .shot { display: block; border: 1px solid var(--line); overflow: hidden; border-radius: 14px; }
 .shot img { display: block; width: 100%; transition: transform .6s var(--ease); }
 @media (hover: hover) { .shot:hover img { transform: scale(1.03); } }
@@ -475,27 +483,29 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-bottom: 24px; }
 .stats li { background: var(--panel-2); padding: 16px; display: grid; gap: 6px; align-content: start; }
 .stats b { font-weight: 900; font-size: clamp(1.05rem, 4.6vw, 1.6rem); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stats li > span { font-size: .875rem; color: var(--muted); }
+.stats li > span { font-size: var(--t-sm); color: var(--muted); text-wrap: balance; }
 .points { display: grid; gap: 12px; max-width: 36em; }
-.points li { position: relative; padding-left: 20px; color: #d6d6d6; font-size: 1rem; }
+.points li { position: relative; padding-left: 20px; color: #d6d6d6; font-size: var(--t-base); text-wrap: pretty; }
 .points li::before { content: ""; position: absolute; left: 0; top: .62em; width: 8px; height: 8px; background: var(--red); }
 .points strong { color: var(--fg); font-weight: 700; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tags li { font: 500 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; padding: 8px 10px; border: 1px solid #333; color: #cfcfcf; }
-.links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
-.links .btn-sm { padding: 0 12px; justify-content: center; }
-/* Four buttons that don't fit on one row become an even 2 x 2 grid instead of 3 + 1. */
-@container (max-width: 430px) { .links:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Tool chips are inline boxes in a balanced block: a list that wraps splits evenly (3 + 2, 2 + 2), never 4 + 1. */
+.tags { text-wrap: balance; margin-bottom: -6px; }
+.tags li { display: inline-block; margin: 0 6px 6px 0; font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 8px; border: 1px solid #333; color: #cfcfcf; }
+/* Buttons: one size in both cards. Four equal tracks where they fit on one row, two otherwise
+   (so four buttons make an even 2 x 2, never 3 + 1, and two buttons are as wide as the others). */
+.links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.links .btn-sm { padding: 0 12px; justify-content: center; white-space: nowrap; }
+@container (max-width: 520px) { .links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Smaller projects: two equal cards side by side from 760px, built like the big ones
-   (number, title, line, then the tools on one shared bottom line). */
+   (number, title, line, then the tools hung 20px under the line, top-aligned in both cards). */
 .minor { display: grid; gap: clamp(20px, 2.4vw, 32px); }
 @media (min-width: 760px) { .minor { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .minor > li { display: flex; flex-direction: column; padding: clamp(20px, 2.4vw, 32px) var(--cp) var(--cp); }
-.minor .proj-n { margin-bottom: 16px; }
+.minor .proj-n { margin-bottom: 14px; }
 .minor h3 { font-weight: 900; font-size: clamp(1.4rem, 2.2vw, 1.85rem); letter-spacing: -.02em; line-height: 1.1; }
-.minor p { margin-top: 8px; color: var(--muted); font-size: 1rem; }
-.minor .tags { margin-top: auto; padding-top: 24px; }
+.minor p { margin-top: 8px; color: var(--muted); font-size: var(--t-base); text-wrap: pretty; }
+.minor .tags { margin-top: 20px; }
 
 /* Stack. Cards: one per row below 1100px (edge to edge on phones), a 2 x 2 grid from 1100px with each row of
    cards ending on one line. Tool lists pick 1, 2 or 3 columns from the card's own width, so no tool name ever
