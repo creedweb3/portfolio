@@ -1,21 +1,22 @@
-/* Web copy of the CV: a plain white document, printable. */
+/* Web copy of the CV: a white paper page on light grey, printable. */
 @font-face { font-family: "Noto Sans"; src: url(/assets/fonts/noto-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Noto Sans"; src: url(/assets/fonts/noto-sans-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Noto Sans"; src: url(/assets/fonts/noto-sans-900.woff2) format("woff2"); font-weight: 900; font-display: swap; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: #fff; }
-body { margin: 0; font: 400 15px/1.5 "Noto Sans", system-ui, Arial, sans-serif; color: #111; background: #fff; }
+html { background: #e9e9e9; }
+body { margin: 0; font: 400 15px/1.5 "Noto Sans", system-ui, Arial, sans-serif; color: #111; background: #e9e9e9; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid #ff3b4e; outline-offset: 3px; }
 
-.tools { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px max(16px, calc((100% - 820px) / 2)); background: #fff; border-bottom: 1px solid #e5e5e5; }
+.tools { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px max(16px, calc((100% - 860px) / 2)); background: #fff; border-bottom: 1px solid #e5e5e5; }
 .tools a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; font-weight: 700; font-size: 14px; text-decoration: none; color: #111; border: 1px solid #d4d4d4; border-radius: 4px; }
 .tools a:hover { border-color: #111; }
 .tools .pdf { background: #111; border-color: #111; color: #fff; }
 .tools .pdf:hover { background: #ff3b4e; border-color: #ff3b4e; color: #111; }
 
-.page { max-width: 820px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) 16px 64px; }
+.page { max-width: 860px; margin: clamp(16px, 4vw, 40px) auto 64px; padding: clamp(24px, 6vw, 64px); background: #fff; border: 1px solid #d9d9d9; border-top: 4px solid #ff3b4e; border-radius: 2px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .08); }
+@media (max-width: 600px) { .page { margin: 0 0 32px; border-left: 0; border-right: 0; } }
 .head h1 { margin: 0; font-weight: 900; font-size: 30px; line-height: 1.1; }
 .head p { margin: 4px 0 0; }
 .contact a { text-decoration: none; }
@@ -36,5 +37,6 @@ li { margin: 1px 0; }
   @page { size: A4; margin: 14mm; }
   body { background: none; padding: 0; font-size: 10.5pt; }
   .tools { display: none; }
-  .page { padding: 0; max-width: none; }
+  html, body { background: #fff; }
+  .page { padding: 0; max-width: none; margin: 0; border: 0; box-shadow: none; }
 }
