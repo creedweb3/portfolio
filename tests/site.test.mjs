@@ -124,8 +124,8 @@ try {
   check(await page.locator("#nav-list a[href='#work']").isVisible(), "menu links visible when open");
   await page.keyboard.press("Escape");
   check(await toggle.getAttribute("aria-expanded") === "false", "Escape closes menu");
-  await page.locator(".compare-range").fill("20");
-  check(await page.locator(".compare").evaluate((el) => el.style.getPropertyValue("--pos")) === "20%", "compare slider moves");
+  await page.locator(".flip-switch").click();
+  check(await page.locator(".flip").evaluate((el) => el.classList.contains("is-on")) && (await page.locator(".flip-switch").getAttribute("aria-checked")) === "true", "Anime4Nerd demo switch turns on");
   const gl = await page.evaluate(() => !!document.querySelector(".hero-gl").getContext("webgl"));
   check(gl, "hero WebGL context works");
   await ctx.close();

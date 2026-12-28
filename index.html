@@ -151,17 +151,21 @@
       </header>
 
       <div class="proj-body">
-        <figure class="compare" style="--pos:50%">
-          <div class="compare-frame">
-            <img src="/assets/img/a4n-frame-before.webp" width="800" height="450" alt="Video frame before upscaling: soft and blurry" loading="lazy" decoding="async">
-            <img class="compare-after" src="/assets/img/a4n-frame-after.webp" width="800" height="450" alt="The same frame after Anime4Nerd upscaling: sharp lines" loading="lazy" decoding="async">
-            <span class="compare-line" aria-hidden="true"></span>
-            <span class="compare-tag l" aria-hidden="true">Original</span>
-            <span class="compare-tag r" aria-hidden="true">Upscaled</span>
+        <figure class="flip">
+          <div class="flip-frame">
+            <img src="/assets/img/a4n-frame-before.webp" width="800" height="450" alt="A 480p anime frame with the browser's normal scaling: soft and blurry" loading="lazy" decoding="async">
+            <img class="flip-after" src="/assets/img/a4n-frame-after.webp" width="800" height="450" alt="The same frame upscaled 2x by Anime4Nerd: sharp lines" loading="lazy" decoding="async">
+            <span class="flip-res" aria-hidden="true"><span class="off">480p</span><span class="on">480p → 960p</span></span>
           </div>
-          <label class="sr" for="compare-range">Compare the original and upscaled frame</label>
-          <input id="compare-range" class="compare-range" type="range" min="0" max="100" value="50">
-          <figcaption>Drag to compare. Real-time 2x to 8x upscaling of any web video, on the GPU.</figcaption>
+          <div class="flip-card">
+            <div class="flip-info">
+              <p class="flip-show">Starlight Academy</p>
+              <p class="flip-ep"><span>S1 E3</span> The Night Before the Festival</p>
+              <p class="flip-meta"><span class="off">stream.example · 480p</span><span class="on">stream.example · 480p → 1706×960 (2×)</span></p>
+            </div>
+            <button class="flip-switch" type="button" role="switch" aria-checked="false" aria-label="Anime4Nerd upscaling"><i></i></button>
+          </div>
+          <figcaption><span class="js-only">Flip the switch. </span>A 480p frame scaled 2× by the extension's own pipeline, live on the GPU. <a href="https://anime4nerd.com">Try the full popup demo <span aria-hidden="true">↗</span></a></figcaption>
         </figure>
 
         <div class="proj-text">

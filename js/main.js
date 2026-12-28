@@ -1,4 +1,4 @@
-// Page behaviour: menu, section label, scroll reveals, word highlight, compare slider, copy email.
+// Page behaviour: menu, section label, scroll reveals, word highlight, demo switch, copy email.
 (() => {
   const doc = document.documentElement;
   doc.classList.add("settling");
@@ -124,12 +124,14 @@
     reveals.forEach((el) => io.observe(el));
   } else reveals.forEach((el) => el.classList.add("is-in"));
 
-  // Before / after slider.
-  document.querySelectorAll(".compare").forEach((fig) => {
-    const range = fig.querySelector(".compare-range");
-    const set = () => fig.style.setProperty("--pos", range.value + "%");
-    range.addEventListener("input", set);
-    set();
+  // Anime4Nerd demo switch.
+  document.querySelectorAll(".flip").forEach((fig) => {
+    const sw = fig.querySelector(".flip-switch");
+    sw.addEventListener("click", () => {
+      const on = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(on));
+      fig.classList.toggle("is-on", on);
+    });
   });
 
   // Copy email.
