@@ -1,5 +1,5 @@
 // Refreshes the numbers in the "Proof" section of index.html from public sources:
-// GitHub (repos, stars, languages, latest commit, the public contribution calendar)
+// GitHub (repos, stars, languages, latest commits, the public contribution calendar)
 // and the Chrome Web Store listing of Anime4Nerd (users, rating, ratings).
 // Runs daily from .github/workflows/stats.yml; run it by hand with `node tools/update-stats.mjs`.
 // Only public data is read. If a source fails, its old values stay.
@@ -34,13 +34,19 @@ async function github() {
   const top = sorted.slice(0, 5).map(([name, n]) => ({ name, pct: (100 * n) / total }));
   const other = 100 - top.reduce((a, l) => a + l.pct, 0);
   if (other >= 0.5) top.push({ name: "Other", pct: other });
-  const latest = repos.sort((a, b) => b.pushed_at.localeCompare(a.pushed_at))[0];
-  const [commit] = await gh(`/repos/${USER}/${latest.name}/commits?per_page=1`);
+  // The newest commit in each of the 3 most recently pushed repos (skipping the profile README repo).
+  const recent = repos.filter((r) => r.name.toLowerCase() !== USER).sort((a, b) => b.pushed_at.localeCompare(a.pushed_at)).slice(0, 3);
+  const commits = [];
+  for (const r of recent) {
+    const [c] = await gh(`/repos/${USER}/${r.name}/commits?per_page=1`);
+    commits.push({ repo: r.name, msg: c.commit.message.split("\n")[0], date: c.commit.committer.date });
+  }
+  commits.sort((a, b) => b.date.localeCompare(a.date));
   return {
     repos: repos.length,
     stars: repos.reduce((a, r) => a + r.stargazers_count, 0),
     langs: top,
-    push: { repo: latest.name, msg: commit.commit.message.split("\n")[0], date: commit.commit.committer.date },
+    push: commits.slice(0, 3),
   };
 }
 
@@ -113,7 +119,7 @@ if (g) {
   html = put(html, "repos", g.repos);
   html = put(html, "stars", g.stars);
   html = block(html, "langs", langs(g.langs));
-  html = block(html, "push", `<b>${esc(g.push.repo)}</b><span>${esc(g.push.msg)}</span><time datetime="${g.push.date.slice(0, 10)}">${day(g.push.date)}</time>`);
+  html = block(html, "push", g.push.map((c) => `<li><b>${esc(c.repo)}</b><span>${esc(c.msg)}</span><time datetime="${c.date.slice(0, 10)}">${day(c.date)}</time></li>`).join(""));
 }
 if (c) {
   html = put(html, "contrib", c.total);
