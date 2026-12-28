@@ -200,8 +200,8 @@ ul, ol { padding: 0; list-style: none; }
 html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink); }
 .card { background: var(--panel); border: 1px solid var(--line); }
 /* Sticker photo: Deep cut out with a white outline, with tilted fact tags stuck around him. */
-.me { position: sticky; top: 110px; padding: 34px 0 52px; }
-.sticker { display: block; width: 100%; height: auto; transform: rotate(-2deg); filter: drop-shadow(6px 6px 0 var(--red)); }
+.me { position: sticky; top: 100px; padding: 64px 0 104px; }
+.sticker { display: block; width: 70%; margin: 0 auto; height: auto; transform: rotate(-2deg); filter: drop-shadow(6px 6px 0 var(--red)); }
 .stickers { position: absolute; inset: 0; pointer-events: none; }
 .stick {
   position: absolute; padding: 8px 12px; white-space: nowrap;
@@ -209,14 +209,17 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
   background: var(--fg); color: var(--bg); box-shadow: 3px 3px 0 var(--red);
   transform: rotate(var(--r)) scale(var(--s, 1)); opacity: var(--o, 1);
   transition: transform .7s var(--ease) var(--td, 0s), opacity .4s var(--td, 0s);
+  animation: bob var(--bt, 5s) ease-in-out var(--bd, 0s) infinite alternate;
 }
+@keyframes bob { from { translate: 0 -5px; } to { translate: 0 6px; } }
 .stick.t1, .stick.t4 { background: var(--red); color: var(--red-ink); box-shadow: 3px 3px 0 var(--fg); }
-.t1 { --r: -7deg; left: -18px; top: 18px; --td: .15s; }
-.t2 { --r: 6deg; right: -10px; top: 92px; --td: .25s; }
-.t3 { --r: -4deg; left: -24px; bottom: 96px; --td: .35s; }
-.t4 { --r: 3deg; right: -6px; bottom: 30px; --td: .45s; }
+.t1 { --r: -7deg; left: -44px; top: 8px; --td: .15s; --bt: 4.6s; }
+.t2 { --r: 6deg; right: -34px; top: 96px; --td: .25s; --bt: 5.4s; --bd: -1.5s; }
+.t3 { --r: -4deg; left: -40px; bottom: 44px; --td: .35s; --bt: 5s; --bd: -3s; }
+.t4 { --r: 3deg; right: -30px; bottom: 0; --td: .45s; --bt: 6s; --bd: -2s; }
 .js .me.reveal:not(.is-in) .stick { --s: .6; --o: 0; }
-@media (prefers-reduced-motion: reduce) { .stick { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .stick { transition: none; animation: none; } }
+@media (max-width: 860px) { .t1 { left: 0; } .t2 { right: 0; } .t3 { left: 0; } .t4 { right: 0; } .me { padding: 56px 0 100px; } }
 @media (max-width: 860px) {
   .about { grid-template-columns: 1fr; }
   .me { position: relative; top: 0; max-width: 360px; margin: 0 auto; width: calc(100% - 32px); }
