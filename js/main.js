@@ -249,7 +249,7 @@
   // C key and shell. Returns whether it worked, so the shell never claims a copy that failed.
   const copyEmail = async (quiet) => {
     const ok = await writeClip(EMAIL);
-    if (!quiet) { if (ok) toast("Copied"); else toast(failLabel(), EMAIL); }
+    if (!quiet) { if (ok) toast("Email copied"); else toast(failLabel(), EMAIL); }
     return ok;
   };
 

@@ -610,6 +610,9 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .mail-link:focus-visible { color: var(--red); }
 /* Copy: both labels share one grid cell, so the button keeps its width when it says "Copied". */
 .copy { display: inline-grid; place-items: center; }
+/* Phones: a slimmer Copy button and gap keep it beside the address from 360px wide; below that it drops under. */
+@media (max-width: 759px) { .mail { column-gap: 12px; } .copy { padding-inline: 14px; } }
+@media (max-width: 389px) { .mail-link { font-size: 1.3rem; padding-block: 11px; } }
 .copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: .45em; }
 .copy .copy-b, .copy.done .copy-a { visibility: hidden; }
 .copy.done .copy-b { visibility: visible; }
