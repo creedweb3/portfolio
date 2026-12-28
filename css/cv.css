@@ -1,5 +1,5 @@
 /* Web copy of the CV: the site's header and dark grid, with the CV as a white paper page. Printable. */
-.cv-acts { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 860px; margin: 0 auto; padding: 96px 16px 0; }
+.cv-acts { display: flex; justify-content: flex-start; align-items: center; gap: 16px; max-width: 892px; margin: 0 auto; padding: 96px 16px 0; }
 .page { max-width: 860px; margin: 20px auto 64px; color: #111; font-size: 15px; line-height: 1.5; padding: clamp(24px, 6vw, 64px); background: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 @media (max-width: 600px) { .page { margin: 16px 0 32px; } }
 /* Scaled sheet (js/cv.js adds .fit when the screen is narrower than the paper). */
