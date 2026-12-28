@@ -399,30 +399,50 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .minor .tags { justify-content: flex-end; }
 @media (max-width: 1000px) { .minor > li { grid-template-columns: auto 1fr; } .minor .tags { grid-column: 2; justify-content: flex-start; } }
 
-/* Stack */
-.stack { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); }
-@media (max-width: 1000px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Stack: four cards in a 2 x 2 grid, each row of cards ending on one line. On wide screens the tool lists run in
+   two (then three) columns so the cards fill the width; phones get one card per row with a two-column list. */
+.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); }
 @media (max-width: 520px) { .stack { grid-template-columns: 1fr; } }
-.group { background: var(--panel); border: 1px solid var(--line); align-self: start; }
-.group h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); font: 700 .78rem/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--fg); }
+.group { background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; }
+.group h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); font: 700 .75rem/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--fg); }
 .group h3::before { content: ""; width: 10px; height: 10px; background: var(--red); flex: none; }
-.group h3 span { margin-left: auto; font: 500 .72rem/1 var(--mono); letter-spacing: .04em; color: var(--red); }
-.group ul { padding: 8px 20px 12px; }
+.group h3 span { margin-left: auto; font: 500 .75rem/1 var(--mono); letter-spacing: .04em; color: var(--red); }
+.group ul { flex: 1; padding: 8px 10px 12px; }
+.group li { display: flex; align-items: center; gap: 12px; padding: 10px; font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .group li + li { border-top: 1px solid #1d1d1d; }
-.group li { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-weight: 700; font-size: 1rem; line-height: 1.3; transition: color .15s, transform .2s var(--ease); }
-.group li:hover { color: var(--red); transform: translateX(4px); }
 .group svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+@media (min-width: 1100px), (min-width: 380px) and (max-width: 520px) {
+  .group ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start; }
+  .group li + li { border-top: 0; }
+  .group li:nth-child(n + 3) { border-top: 1px solid #1d1d1d; }
+}
+@media (min-width: 1600px) {
+  .group ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .group li:nth-child(3) { border-top: 0; }
+}
+@media (min-width: 380px) and (max-width: 520px) {
+  .group ul { column-gap: 8px; padding: 6px 8px 10px; }
+  .group li { gap: 8px; padding: 10px 8px; font-size: .875rem; line-height: 1.25; }
+  .group svg { width: 18px; height: 18px; }
+}
 
-/* Timeline */
+/* Timeline: date, then role and place. From 1100px the description sits in a third column so each row fills the width. */
 .timeline { border-top: 1px solid var(--line); }
-.timeline li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.when { font: 500 .8rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.timeline li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.when { font: 500 .75rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .timeline h3 { font-weight: 700; font-size: clamp(1.05rem, 1.8vw, 1.3rem); letter-spacing: -.01em; line-height: 1.3; }
-.timeline .at { color: var(--muted); font-weight: 500; }
-.timeline p:not(.when) { color: var(--muted); font-size: .95rem; margin-top: 4px; }
+/* Role on one line, place under it in grey; the "·" between them is kept for screen readers only. */
+.timeline .at { display: block; margin-top: 4px; color: var(--muted); font-weight: 500; font-size: 1rem; letter-spacing: 0; }
+.timeline p:not(.when) { color: var(--muted); font-size: 1rem; margin-top: 6px; max-width: 60ch; }
 .timeline .is-tech .when { color: var(--red); }
 .timeline .is-tech h3 { font-weight: 900; }
-@media (max-width: 640px) { .timeline li { grid-template-columns: 1fr; gap: 6px; } }
+@media (min-width: 1100px) {
+  .timeline li { grid-template-columns: 210px minmax(0, .65fr) minmax(0, 1fr); }
+  .timeline li > div { display: contents; }
+  .timeline h3 { padding-right: 24px; }
+  .timeline p:not(.when) { margin-top: 0; max-width: 64ch; }
+}
+@media (max-width: 759px) { .timeline li { grid-template-columns: 1fr; gap: 6px; } }
 
 /* Contact */
 .contact { padding-bottom: clamp(80px, 10vw, 140px); }
@@ -574,23 +594,46 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
   .sys div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
-/* 4. Scatter the stack. */
+/* 4. "Used in": terminal-style project tabs light up their tools. The chosen tab is a red button with a white offset shadow. */
 #stack { overflow-x: clip; }
-/* "Used in": project buttons light up their tools; the chosen one looks like a red button. */
 .stack-hint { margin: -16px 0 28px; }
 .used-in { display: flex; flex-wrap: wrap; gap: 10px; }
-.used-in .tab { appearance: none; border-radius: 0; min-height: 40px; padding: 0 14px; font: 500 .85rem/1 var(--mono); color: #9a9a9a; background: #121212; border: 1px solid #2a2a2a; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.used-in .tab { appearance: none; border-radius: 0; min-height: 40px; padding: 0 14px; font: 500 .875rem/1 var(--mono); color: var(--muted); background: var(--panel-2); border: 1px solid transparent; cursor: pointer; white-space: nowrap; flex: none; transition: color .15s, background .15s, transform .15s var(--ease), box-shadow .15s var(--ease); }
 .used-in .tab::before { content: "$ "; color: var(--red); }
-.used-in .tab:hover { color: var(--fg); border-color: #555; }
-.used-in .tab[aria-pressed="true"] { color: var(--fg); border-color: var(--red); background: #1c0b0d; }
+.used-in .tab[aria-checked="true"] { color: var(--red-ink); background: var(--red); box-shadow: 3px 3px 0 var(--fg); }
+.used-in .tab[aria-checked="true"]::before { color: var(--red-ink); }
+.used-in .tab:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg); }
 .used-in .tab:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
-.used-cap { margin-top: 14px; min-height: 1.5em; font: 500 .85rem/1.5 var(--mono); color: var(--muted); }
-.group li { cursor: default; transition: color .2s, opacity .25s, transform .2s var(--ease); }
-.group li.hit { color: var(--red); }
-.group li.dim { opacity: .3; }
-.group li:hover, .group li:focus-visible { opacity: 1; }
-@media (max-width: 520px) { .used-in { gap: 8px; } .used-in .tab { min-height: 36px; padding: 0 10px; font-size: .78rem; } }
-.group li:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; color: var(--red); }
+.used-in .tab[aria-checked="true"]:focus-visible { outline-color: var(--fg); outline-offset: 5px; }
+.used-cap { margin-top: 14px; min-height: 1.5em; font: 500 .875rem/1.5 var(--mono); color: var(--muted); }
+/* Tool states: hover is a quiet grey row, "used in" is red with a red bar, the rest dim but stay readable (AA). */
+.group li { cursor: default; transition: color .2s, background-color .2s, box-shadow .2s; }
+.group li.dim { color: #808080; }
+.group li.dim svg { opacity: .55; }
+.group li.is-on { background: #1a1a1a; color: var(--fg); }
+.group li:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; background: #1a1a1a; color: var(--fg); }
+.group li.hit, .group li.hit:focus-visible { color: var(--red); box-shadow: inset 2px 0 0 var(--red); }
+@media (hover: hover) {
+  .used-in .tab:hover { color: var(--fg); background: #222; }
+  .used-in .tab[aria-checked="true"]:hover { color: var(--red-ink); background: var(--red); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--fg); }
+  .used-in .tab:active, .used-in .tab[aria-checked="true"]:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--fg); }
+  .group li:hover { background: #1a1a1a; color: var(--fg); }
+  .group li.hit:hover { color: var(--red); }
+  .group li.dim:hover svg { opacity: 1; }
+}
+@media (pointer: coarse) { .used-in .tab { min-height: 44px; } }
+/* Each card gets an answer line under its list, shown on phones once a tool in it is tapped, so the answer
+   appears next to the tap instead of at the tabs far above. */
+.group-cap { display: none; }
+/* Phones: the tabs scroll sideways in one row instead of wrapping into uneven rows. */
+@media (max-width: 759px) {
+  .used-in { flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad) 4px; scroll-padding-inline: var(--pad); }
+  .used-in::-webkit-scrollbar { display: none; }
+  .used-in .tab { padding: 0 12px; font-size: .8125rem; }
+  .used-cap { margin-top: 10px; min-height: 3em; font-size: .8125rem; }
+  .group-cap:not(:empty) { display: block; margin: 0 18px 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 .8125rem/1.5 var(--mono); color: var(--fg); }
+  .group-cap::before { content: "> "; color: var(--red); }
+}
 
 /* 5. Timeline marker: a red square that hops to the entry you're reading. */
 .tl { position: relative; }
@@ -598,7 +641,7 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 .tl-mark { position: absolute; left: -6px; top: 0; width: 12px; height: 12px; background: var(--red); translate: 0 var(--y, 22px); transition: translate .55s var(--ease); }
 .tl-mark.hop { animation: hop .55s var(--ease); }
 @keyframes hop { 35% { transform: scale(.7, 1.35); } 70% { transform: scale(1.2, .85); } }
-@media (max-width: 640px) { .tl-rail { left: 5px; } .timeline li { padding-left: 26px; } }
+@media (max-width: 759px) { .tl-rail { left: 4px; } .timeline li { padding-left: 24px; } }
 
 /* 6. Keyboard shortcuts. */
 .keys { position: fixed; right: var(--pad); bottom: 20px; z-index: 40; display: none; align-items: center; gap: 6px; padding: 8px 10px; background: rgba(19, 19, 19, .9); border: 1px solid var(--line); font: 500 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }

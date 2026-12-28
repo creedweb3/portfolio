@@ -305,23 +305,70 @@
     "Claude Code": "AI-assisted coding",
   };
   ["Node.js", "Express", "Python", "Java", "MongoDB", "SQL", "REST & GraphQL APIs", "React"].forEach((t) => { NOTE[t] = "learned at uni, used in side projects"; });
-  const tools = [...document.querySelectorAll(".stack li")], cap = document.querySelector(".used-cap"), projBtns = [...document.querySelectorAll("[data-proj]")];
+  const tools = [...document.querySelectorAll(".stack li")], cap = document.querySelector(".used-cap"), live = document.querySelector("[data-used-say]");
+  const projBtns = [...document.querySelectorAll(".used-in [data-proj]")];
   const name = (li) => li.textContent.trim();
   const where = (n) => Object.keys(USED).filter((p) => USED[p].includes(n));
+  const idle = `Pick a project, or ${matchMedia("(hover: hover)").matches ? "hover" : "tap"} a tool to see where it's used.`;
   let current = "";
-  const say = (t) => { if (cap && cap.textContent !== t) cap.textContent = t; };
-  const choose = (p) => {
+  // The visible caption follows the mouse; screen readers only hear what was picked by key, tap or click.
+  const say = (t, speak) => { if (cap && cap.textContent !== t) cap.textContent = t; if (speak && live) { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); } };
+  const summary = (p) => (p ? `${p} uses ${USED[p].length} of these.` : idle);
+  const choose = (p, speak) => {
     current = p;
-    projBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.proj === p)));
+    projBtns.forEach((b) => { const on = b.dataset.proj === p; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
     tools.forEach((li) => { const on = !!p && USED[p].includes(name(li)); li.classList.toggle("hit", on); li.classList.toggle("dim", !!p && !on); });
-    say(p ? `${p} uses ${USED[p].length} of these.` : "Pick a project, or hover a tool to see where it's used.");
+    say(summary(p), speak);
   };
-  const point = (li) => { const u = where(name(li)); say(`${name(li)}: ${u.length ? "used in " + u.join(", ") : NOTE[name(li)] || "part of my toolkit"}.`); };
-  projBtns.forEach((b) => b.addEventListener("click", () => choose(b.dataset.proj)));
-  tools.forEach((li) => {
-    li.tabIndex = 0;
-    ["mouseenter", "focus", "click"].forEach((ev) => li.addEventListener(ev, () => point(li)));
-    li.addEventListener("mouseleave", () => choose(current));
+  // On phones the answer to a tap also shows under that tool's card (CSS hides these lines on wider screens).
+  const feet = new Map([...document.querySelectorAll(".stack .group")].map((g) => { const f = document.createElement("p"); f.className = "group-cap"; f.setAttribute("aria-hidden", "true"); g.append(f); return [g, f]; }));
+  const point = (li, speak) => {
+    const u = where(name(li)), t = `${name(li)}: ${u.length ? "used in " + u.join(", ") : NOTE[name(li)] || "part of my toolkit"}.`;
+    say(t, speak);
+    if (speak) { const f = feet.get(li.closest(".group")); if (f) f.textContent = t; tools.forEach((x) => x.classList.toggle("is-on", x === li)); }
+  };
+  if (cap) cap.textContent = idle;
+  // Project buttons are one radio group: Tab lands on the chosen one, arrows move and choose.
+  projBtns.forEach((b, i) => {
+    b.addEventListener("click", () => { feet.forEach((f) => { f.textContent = ""; }); tools.forEach((x) => x.classList.remove("is-on")); choose(b.dataset.proj, true); });
+    b.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const to = e.key === "Home" ? 0 : e.key === "End" ? projBtns.length - 1 : step ? (i + step + projBtns.length) % projBtns.length : -1;
+      if (to < 0) return;
+      e.preventDefault();
+      projBtns[to].focus(); projBtns[to].click();
+    });
+  });
+  // Tools are one Tab stop: arrows move to the nearest tool on screen in that direction, so they follow
+  // whatever layout the grid has at this width. Home / End jump to the first / last tool.
+  const DIR = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] };
+  const move = (li, key) => {
+    if (key === "Home") return tools[0];
+    if (key === "End") return tools.at(-1);
+    const [dx, dy] = DIR[key], c = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const [x0, y0] = c(li);
+    let best = null, score = Infinity;
+    tools.forEach((t) => {
+      if (t === li) return;
+      const [x, y] = c(t), along = (x - x0) * dx + (y - y0) * dy, across = Math.abs((x - x0) * dy) + Math.abs((y - y0) * dx);
+      if (along < 4) return;
+      const s = along + across * 3;
+      if (s < score) { score = s; best = t; }
+    });
+    return best;
+  };
+  tools.forEach((li, i) => {
+    li.tabIndex = i ? -1 : 0;
+    li.addEventListener("mouseenter", () => point(li));
+    li.addEventListener("mouseleave", () => { if (document.activeElement !== li) choose(current); });
+    li.addEventListener("click", () => point(li, true));
+    li.addEventListener("focus", () => { tools.forEach((t) => { t.tabIndex = t === li ? 0 : -1; }); point(li, true); });
+    li.addEventListener("blur", (e) => { if (!tools.includes(e.relatedTarget)) choose(current); });
+    li.addEventListener("keydown", (e) => {
+      if (!/^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(e.key)) return;
+      e.preventDefault();
+      const to = move(li, e.key); if (to) to.focus();
+    });
   });
   }
 
