@@ -287,10 +287,12 @@
     place();
   }
 
-  // 6. Keyboard shortcuts: J / K jump between sections, C copies the email.
+  // 6. Keyboard shortcuts: J / K jump up / down a section, C copies the email.
+  // While a smooth jump is still moving, the next press counts from where it is heading.
+  let aim = -1, aimTimer = 0;
   const keys = document.createElement("div");
   keys.className = "keys"; keys.setAttribute("aria-hidden", "true");
-  keys.innerHTML = "<kbd>J</kbd><kbd>K</kbd> sections · <kbd>C</kbd> copy email";
+  keys.innerHTML = "<kbd>J</kbd> up <kbd>K</kbd> down · <kbd>C</kbd> copy email";
   document.body.append(keys);
   addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
@@ -299,9 +301,10 @@
     if (k === "c") { copyEmail(); return; }
     if (k !== "j" && k !== "k") return;
     const secs = [...document.querySelectorAll("main > section")];
-    const now = secs.reduce((n, s, i) => (s.getBoundingClientRect().top <= 90 ? i : n), 0);
-    const to = secs[Math.max(0, Math.min(secs.length - 1, now + (k === "j" ? 1 : -1)))];
-    to.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    const now = aim >= 0 ? aim : secs.reduce((n, s, i) => (s.getBoundingClientRect().top <= 90 ? i : n), 0);
+    aim = Math.max(0, Math.min(secs.length - 1, now + (k === "k" ? 1 : -1)));
+    clearTimeout(aimTimer); aimTimer = setTimeout(() => { aim = -1; }, 900);
+    secs[aim].scrollIntoView({ behavior: calm ? "auto" : "smooth" });
     e.preventDefault();
   });
 

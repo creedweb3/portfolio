@@ -22,7 +22,7 @@
   --red: #ff3b4e;
   --red-ink: #0d0d0d;
   --cell: 40px;
-  --wrap: 1180px;
+  --wrap: 1440px;
   --pad: clamp(20px, 5vw, 48px);
   --sans: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -211,14 +211,14 @@ ul, ol { padding: 0; list-style: none; }
 html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink); }
 .card { background: var(--panel); border: 1px solid var(--line); }
 /* Sticker photo in the hero: Deep cut out with a white outline, fact tags floating around him. */
-.hero-in { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: center; gap: clamp(24px, 4vw, 56px); }
+.hero-in { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 500px); align-items: center; gap: clamp(24px, 4vw, 56px); }
 .hero-name { font-size: clamp(3.4rem, 9.6vw, 9.4rem); }
 .me { position: relative; padding: 64px 0 104px; animation: fade 1.2s var(--ease) .55s both; }
-.sticker { display: block; width: 78%; margin: 0 auto; height: auto; transform: rotate(-2deg); filter: drop-shadow(6px 6px 0 var(--red)); }
+.sticker { display: block; width: 84%; margin: 0 auto; height: auto; transform: rotate(-2deg); filter: drop-shadow(6px 6px 0 var(--red)); }
 .stickers { position: absolute; inset: 0; pointer-events: none; }
 .stick {
   position: absolute; padding: 8px 12px; white-space: nowrap;
-  font: 700 .74rem/1 var(--sans); text-transform: uppercase; letter-spacing: .08em;
+  font: 700 clamp(.74rem, .8vw, .9rem)/1 var(--sans); text-transform: uppercase; letter-spacing: .08em;
   background: var(--fg); color: var(--bg); box-shadow: 3px 3px 0 var(--red);
   transform: rotate(var(--r));
   animation: pop .7s var(--ease) var(--td) both, bob var(--bt, 5s) ease-in-out var(--bd, 0s) infinite alternate;
