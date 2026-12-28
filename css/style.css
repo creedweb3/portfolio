@@ -651,6 +651,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .socials a:focus-visible { outline-offset: -4px; outline-color: var(--fg); background: var(--red); color: var(--red-ink); }
 .socials a:focus-visible .k { color: var(--red-ink); }
 .socials .k { font: 500 var(--t-xs)/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
+.socials .k svg { display: block; width: 28px; height: 28px; fill: currentColor; }
 .socials .v { display: flex; justify-content: space-between; gap: 16px; font-weight: 900; font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -.01em; }
 .socials .v span { transition: transform .2s var(--ease); }
 @media (hover: hover) {
@@ -659,7 +660,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .socials a:hover .k { color: var(--red-ink); }
   .socials a:hover .v span { transform: translate(3px, -3px); }
 }
-@media (max-width: 640px) { .socials { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .socials { grid-template-columns: 1fr; } .socials a { grid-template-columns: 28px minmax(0, 1fr); align-items: center; column-gap: 20px; } }
 /* Phones: the link tiles run edge to edge like the other cards; their text stays on the page edge. */
 @media (max-width: 759px) {
   .contact .socials { margin-inline: calc(var(--pad) * -1); border-inline-width: 0; }
