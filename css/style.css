@@ -282,9 +282,10 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
 .scene .card3 .ep3 i { font-style: normal; border: 1px solid rgba(var(--r), .5); color: var(--dim3); padding: 0 4px; margin-right: 5px; font-weight: 400; }
 .scene .card3 em { font-style: normal; font-size: 8px; position: absolute; left: 10px; bottom: 6px; color: var(--faint3); }
 .scene .card3 .onn { opacity: 0; }
-.scene .card3 .sw3 { position: absolute; right: 10px; top: 8px; width: 30px; height: 16px; padding: 0; border: 1px solid rgba(var(--r), .5); background: none; cursor: pointer; }
+.scene .card3 .sw3 { position: absolute; right: 10px; top: 8px; width: 30px; height: 16px; border: 1px solid rgba(var(--r), .5); }
 .scene .card3 .sw3 i { position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; background: rgba(var(--r), .75); }
-.scene .card3 .sw3::after { content: ""; position: absolute; inset: -14px -10px; }
+.scene .card3 .sw3-hit { position: absolute; right: 0; top: 0; width: 60px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; }
+.scene .card3 .sw3-hit:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
 .scene .s3 .cur { animation-name: c3; }
 .scene .s3 .card3 { animation-name: card3; }
 .scene .s3 .sw3, .scene .s3 .ep3 i { animation-name: sw3; }
