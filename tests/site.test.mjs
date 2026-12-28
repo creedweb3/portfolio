@@ -27,7 +27,7 @@ const server = createServer(async (req, res) => {
   }
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const BASE = `http://127.0.0.1:${server.address().port}`;
+const BASE = process.env.SITE_URL || `http://127.0.0.1:${server.address().port}`;
 
 let passed = 0, failed = 0;
 const check = (ok, name, extra = "") => {
