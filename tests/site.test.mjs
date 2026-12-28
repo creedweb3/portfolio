@@ -139,6 +139,14 @@ try {
   check(!/\+44|7459|490787/.test(cvText) && cvText.includes("dkpatel24@proton.me"), "CV page: email, no phone");
   check(await cvp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "CV page: no sideways scroll");
   check((await cvp.request.get(BASE + "/cv/Deep_Patel_CV.pdf")).ok(), "CV PDF link works");
+  const dlCtx = await browser.newContext({ acceptDownloads: true });
+  const dlPage = await dlCtx.newPage();
+  await dlPage.goto(BASE + "/cv/");
+  const [dl] = await Promise.all([dlPage.waitForEvent("download", { timeout: 5000 }).catch(() => null), dlPage.locator(".cv-acts a[download]").click()]);
+  check(dl && dl.suggestedFilename() === "Deep_Patel_CV.pdf", "Download PDF button saves the file", dl ? dl.suggestedFilename() : "no download");
+  if (dl) { const size = (await stat(await dl.path())).size; check(size > 50000, "downloaded PDF is complete", size); }
+  await dlCtx.close();
+  check(await cvp.locator(".bar .nav a[href='/#work']").count() === 1, "CV page uses the site header");
   await cvp.setViewportSize({ width: 320, height: 640 });
   check(await cvp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "CV page: no sideways scroll at 320px");
   await cvp.close();

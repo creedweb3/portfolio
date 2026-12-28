@@ -40,6 +40,7 @@
   const links = new Map([...document.querySelectorAll(".nav a[href^='#']")].map((a) => [a.getAttribute("href").slice(1), a]));
   const sections = [...document.querySelectorAll("[data-where]")];
   const pick = () => {
+    if (!sections.length || !whereN) return;
     const line = innerHeight * 0.4;
     let cur = sections[0];
     for (const s of sections) if (s.getBoundingClientRect().top <= line) cur = s;

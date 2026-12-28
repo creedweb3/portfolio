@@ -19,22 +19,39 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/style.css">
 <link rel="stylesheet" href="/css/cv.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="/js/main.js" defer></script>
 </head>
 <body>
-<header class="tools">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
   <a class="brand" href="/" aria-label="Deep Patel, back to portfolio"><span class="sq" aria-hidden="true"></span>Deep Patel</a>
-  <nav class="acts" aria-label="CV">
-    <a class="back" href="/"><span aria-hidden="true">←</span> Portfolio</a>
-    <a class="pdf" href="/cv/Deep_Patel_CV.pdf" download>Download PDF <span aria-hidden="true">↓</span></a>
+  <nav class="nav" aria-label="Main">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">Menu</button>
+    <ul id="nav-list">
+      <li><a href="/#about"><span aria-hidden="true">01</span> About</a></li>
+      <li><a href="/#work"><span aria-hidden="true">02</span> Work</a></li>
+      <li><a href="/#stack"><span aria-hidden="true">03</span> Stack</a></li>
+      <li><a href="/#experience"><span aria-hidden="true">04</span> Experience</a></li>
+      <li><a href="/#contact"><span aria-hidden="true">05</span> Contact</a></li>
+      <li><a class="btn btn-sm" href="/cv/" aria-current="page">CV <span aria-hidden="true">→</span></a></li>
+    </ul>
   </nav>
 </header>
 
-<main class="page">
+<div class="cv-acts">
+  <a class="btn btn-sm btn-ghost" href="/"><span aria-hidden="true">←</span> Portfolio</a>
+  <a class="btn btn-sm" href="/cv/Deep_Patel_CV.pdf" download>Download PDF <span aria-hidden="true">↓</span></a>
+</div>
+
+<main class="page" id="main">
   <header class="head">
     <h1>Deep Patel</h1>
     <p>Junior Web Developer · London, UK · Full right to work in the UK</p>
-    <p class="contact">
+    <p class="cv-links">
       <a href="mailto:dkpatel24@proton.me">dkpatel24@proton.me</a> |
       <a href="https://www.linkedin.com/in/deep2412">linkedin.com/in/deep2412</a> |
       <a href="https://github.com/creedweb3">github.com/creedweb3</a> |
