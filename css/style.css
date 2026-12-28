@@ -475,36 +475,58 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .minor p { margin-top: 8px; color: var(--muted); font-size: 1rem; }
 .minor .tags { margin-top: auto; padding-top: 24px; }
 
-/* Stack: four cards in a 2 x 2 grid, each row of cards ending on one line. On wide screens the tool lists run in
-   two (then three) columns so the cards fill the width; phones get one card per row with a two-column list. */
-.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 24px); }
-@media (max-width: 520px) { .stack { grid-template-columns: 1fr; } }
-.group { background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; }
+/* Stack. Cards: one per row below 1100px (edge to edge on phones), a 2 x 2 grid from 1100px with each row of
+   cards ending on one line. Tool lists pick 1, 2 or 3 columns from the card's own width, so no tool name ever
+   wraps (longest: "REST & GraphQL APIs"). Three columns leave no tool alone on a row (6/5/9/8 tools); in two
+   columns a lone last tool takes the whole row. Columns have no gap, so the row lines run unbroken. */
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); }
+@media (min-width: 1100px) { .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.group { background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; container-type: inline-size; }
 .group h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); font: 700 .75rem/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--fg); }
 .group h3::before { content: ""; width: 10px; height: 10px; background: var(--red); flex: none; }
 .group h3 span { margin-left: auto; font: 500 .75rem/1 var(--mono); letter-spacing: .04em; color: var(--red); }
-.group ul { flex: 1; padding: 8px 10px 12px; }
+.group ul { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 8px 10px 12px; }
 .group li { display: flex; align-items: center; gap: 12px; padding: 10px; font-weight: 700; font-size: 1rem; line-height: 1.3; }
 .group li + li { border-top: 1px solid #1d1d1d; }
 .group svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
-@media (min-width: 1100px), (min-width: 380px) and (max-width: 520px) {
-  .group ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start; }
-  .group li + li { border-top: 0; }
-  .group li:nth-child(n + 3) { border-top: 1px solid #1d1d1d; }
+@container (min-width: 470px) {
+  .group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .group li { gap: 10px; font-size: .9375rem; }
+  .group svg { width: 20px; height: 20px; }
+  .group li:nth-child(2) { border-top: 0; }
+  .group li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-@media (min-width: 1600px) {
+/* Three columns need 3 x 207px of list width: a 642px card (content box) on wider screens, 680px edge to edge on phones. */
+@media (min-width: 760px) { @container (min-width: 642px) {
   .group ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .group li:nth-child(3) { border-top: 0; }
+  .group li:last-child:nth-child(odd) { grid-column: auto; }
+  .group li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .group li:last-child:nth-child(3n + 2) { grid-column: span 2; }
+} }
+@media (max-width: 759px) { @container (min-width: 680px) {
+  .group ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .group li:nth-child(3) { border-top: 0; }
+  .group li:last-child:nth-child(odd) { grid-column: auto; }
+  .group li:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+  .group li:last-child:nth-child(3n + 2) { grid-column: span 2; }
+} }
+@media (max-width: 759px) {
+  .stack { gap: 0; }
+  .group { margin-inline: calc(var(--pad) * -1); border-inline: 0; }
+  .group + .group { border-top: 0; }
+  .group h3 { padding-inline: var(--pad); }
+  .group ul { padding-inline: calc(var(--pad) - 10px); }
 }
-@media (min-width: 380px) and (max-width: 520px) {
-  .group ul { column-gap: 8px; padding: 6px 8px 10px; }
-  .group li { gap: 8px; padding: 10px 8px; font-size: .875rem; line-height: 1.25; }
-  .group svg { width: 18px; height: 18px; }
-}
+/* Up to 480px the lists stay in one column (no container, so the column rules above never apply). */
+@media (max-width: 480px) { .group { container-type: normal; } }
 
-/* Timeline: date, then role and place. From 1100px the description sits in a third column so each row fills the width. */
+/* Timeline: date, then role and place, then the description. From 960px the description sits in the shared
+   side column (--side), so it lines up with the right-hand column of the hero, About and Contact. The date track
+   and its 24px gutter (the rail sits in it) live inside the left track. Rows with no description are lighter. */
 .timeline { border-top: 1px solid var(--line); }
-.timeline li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.timeline li { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.timeline li:not(:has(div > p)) { padding-block: 14px; }
 .when { font: 500 .75rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .timeline h3 { font-weight: 700; font-size: clamp(1.05rem, 1.8vw, 1.3rem); letter-spacing: -.01em; line-height: 1.3; }
 /* Role on one line, place under it in grey; the "·" between them is kept for screen readers only. */
@@ -512,11 +534,12 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .timeline p:not(.when) { color: var(--muted); font-size: 1rem; margin-top: 6px; max-width: 60ch; }
 .timeline .is-tech .when { color: var(--red); }
 .timeline .is-tech h3 { font-weight: 900; }
-@media (min-width: 1100px) {
-  .timeline li { grid-template-columns: 210px minmax(0, .65fr) minmax(0, 1fr); }
+@media (min-width: 960px) {
+  .timeline li { grid-template-columns: 210px 24px minmax(0, 1fr) var(--side-gap, clamp(32px, 4vw, 72px)) var(--side, clamp(340px, 34%, 560px)); gap: 0; }
+  .timeline li > .when { grid-column: 1; }
   .timeline li > div { display: contents; }
-  .timeline h3 { padding-right: 24px; }
-  .timeline p:not(.when) { margin-top: 0; max-width: 64ch; }
+  .timeline h3 { grid-column: 3; }
+  .timeline p:not(.when) { grid-column: 5; margin-top: 0; max-width: none; }
 }
 @media (max-width: 759px) { .timeline li { grid-template-columns: 1fr; gap: 6px; } }
 
@@ -763,18 +786,25 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
   .group li.dim:hover svg { opacity: 1; }
 }
 @media (pointer: coarse) { .used-in .tab { min-height: 44px; } }
-/* Each card gets an answer line under its list, shown on phones once a tool in it is tapped, so the answer
-   appears next to the tap instead of at the tabs far above. */
+/* Touch screens: a tapped tool's answer shows once, in a line under its own card (next to the tap); the caption
+   by the tabs only gives the project summary there. */
 .group-cap { display: none; }
-/* Phones: the tabs scroll sideways in one row instead of wrapping into uneven rows. */
-@media (max-width: 759px) {
-  .used-in { flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--pad) * -1); padding: 0 var(--pad) 4px; scroll-padding-inline: var(--pad); }
-  .used-in::-webkit-scrollbar { display: none; }
-  .used-in .tab { padding: 0 12px; font-size: .8125rem; }
-  .used-cap { margin-top: 10px; min-height: 3em; font-size: .8125rem; }
-  .group-cap:not(:empty) { display: block; margin: 0 18px 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 .8125rem/1.5 var(--mono); color: var(--fg); }
+@media (hover: none) {
+  .group-cap:not(:empty) { display: block; margin: 0 20px 14px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 .8125rem/1.5 var(--mono); color: var(--fg); }
   .group-cap::before { content: "> "; color: var(--red); }
 }
+/* Tabs: one row from 760px. Phones: two full rows (all, anime4nerd, the-cart-room / minimalist-finance, cat-chaos),
+   each tab stretching so both rows end on the same edge; never one tab alone on a row, never a hidden scroller. */
+@media (min-width: 760px) and (max-width: 999px) { .used-in { gap: 8px; } .used-in .tab { padding: 0 12px; font-size: .8125rem; } }
+@media (max-width: 759px) {
+  .used-in { gap: 8px 6px; }
+  .used-in::after { content: ""; flex-basis: 100%; order: 1; }
+  .used-in .tab { flex: 1 1 auto; padding: 0 10px; font-size: .75rem; }
+  .used-in .tab:nth-child(n + 4) { order: 2; }
+  .used-cap { margin-top: 12px; min-height: 3em; font-size: .8125rem; }
+  .group-cap:not(:empty) { margin-inline: var(--pad); }
+}
+@media (max-width: 374px) { .used-in .tab { padding: 0 6px; } }
 
 /* 5. Timeline marker: a red square that hops to the entry you're reading. */
 .tl { position: relative; }
@@ -782,7 +812,7 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 .tl-mark { position: absolute; left: -6px; top: 0; width: 12px; height: 12px; background: var(--red); translate: 0 var(--y, 22px); transition: translate .55s var(--ease); }
 .tl-mark.hop { animation: hop .55s var(--ease); }
 @keyframes hop { 35% { transform: scale(.7, 1.35); } 70% { transform: scale(1.2, .85); } }
-@media (max-width: 759px) { .tl-rail { left: 4px; } .timeline li { padding-left: 24px; } }
+@media (max-width: 759px) { .tl-rail { left: 6px; } .timeline li { padding-left: 24px; } }
 
 /* 6. Keyboard shortcuts. */
 /* Key hint: the right-hand cell of the hero's tools strip, mirroring the pause button on the left. */

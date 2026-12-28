@@ -320,25 +320,27 @@
   const projBtns = [...document.querySelectorAll(".used-in [data-proj]")];
   const name = (li) => li.textContent.trim();
   const where = (n) => Object.keys(USED).filter((p) => USED[p].includes(n));
-  const idle = `Pick a project, or ${matchMedia("(hover: hover)").matches ? "hover" : "tap"} a tool to see where it's used.`;
+  const canHover = matchMedia("(hover: hover)");
+  const idle = () => `Pick a project, or ${canHover.matches ? "hover" : "tap"} a tool to see where it's used.`;
   let current = "";
   // The visible caption follows the mouse; screen readers only hear what was picked by key, tap or click.
   const say = (t, speak) => { if (cap && cap.textContent !== t) cap.textContent = t; if (speak && live) { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); } };
-  const summary = (p) => (p ? `${p} uses ${USED[p].length} of these.` : idle);
+  const summary = (p) => (p ? `${p} uses ${USED[p].length} of these.` : idle());
   const choose = (p, speak) => {
     current = p;
     projBtns.forEach((b) => { const on = b.dataset.proj === p; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
     tools.forEach((li) => { const on = !!p && USED[p].includes(name(li)); li.classList.toggle("hit", on); li.classList.toggle("dim", !!p && !on); });
     say(summary(p), speak);
   };
-  // On phones the answer to a tap also shows under that tool's card (CSS hides these lines on wider screens).
+  // On touch screens the answer to a tap shows under that tool's card (CSS shows these lines only there).
   const feet = new Map([...document.querySelectorAll(".stack .group")].map((g) => { const f = document.createElement("p"); f.className = "group-cap"; f.setAttribute("aria-hidden", "true"); g.append(f); return [g, f]; }));
   const point = (li, speak) => {
     const u = where(name(li)), t = `${name(li)}: ${u.length ? "used in " + u.join(", ") : NOTE[name(li)] || "part of my toolkit"}.`;
-    say(t, speak);
+    // Touch screens show the answer under the tapped card only, so the caption by the tabs keeps the summary.
+    if (canHover.matches) say(t, speak); else if (speak && live) { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); }
     if (speak) { const f = feet.get(li.closest(".group")); if (f) f.textContent = t; tools.forEach((x) => x.classList.toggle("is-on", x === li)); }
   };
-  if (cap) cap.textContent = idle;
+  if (cap) cap.textContent = idle();
   // Project buttons are one radio group: Tab lands on the chosen one, arrows move and choose.
   projBtns.forEach((b, i) => {
     b.addEventListener("click", () => { feet.forEach((f) => { f.textContent = ""; }); tools.forEach((x) => x.classList.remove("is-on")); choose(b.dataset.proj, true); });
