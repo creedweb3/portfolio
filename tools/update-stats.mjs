@@ -50,7 +50,20 @@ async function github() {
   };
 }
 
+// GitHub's official contribution calendar (the same total the profile and its README show).
+// The GraphQL API needs a token (GITHUB_TOKEN in the workflow); without one, fall back to the public calendar page.
+const LEVEL = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
 async function calendar() {
+  if (process.env.GITHUB_TOKEN) {
+    const query = `query { user(login: "${USER}") { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date contributionLevel } } } } } }`;
+    const res = await fetch("https://api.github.com/graphql", { method: "POST", headers: { ...UA, authorization: `Bearer ${process.env.GITHUB_TOKEN}`, "content-type": "application/json" }, body: JSON.stringify({ query }) });
+    const cal = res.ok && (await res.json()).data?.user?.contributionsCollection?.contributionCalendar;
+    if (cal) {
+      const days = cal.weeks.flatMap((w) => w.contributionDays).map((d) => ({ date: d.date, level: LEVEL[d.contributionLevel] ?? 0 }));
+      days.sort((x, y) => x.date.localeCompare(y.date));
+      if (days.length >= 300) return { total: cal.totalContributions.toLocaleString("en-GB"), days };
+    }
+  }
   const res = await fetch(`https://github.com/users/${USER}/contributions`, { headers: UA });
   if (!res.ok) throw new Error(`calendar: HTTP ${res.status}`);
   const html = await res.text();
