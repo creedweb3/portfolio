@@ -70,9 +70,11 @@
   const sections = [...document.querySelectorAll("[data-where]")];
   const pick = () => {
     if (!sections.length || !whereN) return;
-    const line = innerHeight * 0.4;
+    // The section crossing the middle of the screen; at the very bottom, the last one.
+    const line = innerHeight * 0.5;
     let cur = sections[0];
     for (const s of sections) if (s.getBoundingClientRect().top <= line) cur = s;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = sections[sections.length - 1];
     const [n, t] = cur.dataset.where.split("|");
     if (whereN.textContent !== n) { whereN.textContent = n; whereT.textContent = t; }
     whereN.parentElement.classList.toggle("is-hidden", n === "00");
@@ -168,25 +170,27 @@
     });
   });
 
-  // Copy email: the button itself says "Copied" for 2 seconds; a hidden live region tells screen readers.
+  // Copy feedback, the same words everywhere (button, C key, shell): "Copied", or when the browser blocks
+  // the clipboard, the way to copy by hand: "Press Ctrl+C" / "Press ⌘C" with a keyboard, "Hold to copy" on touch.
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const failLabel = () => (matchMedia("(hover: none)").matches ? "Hold to copy" : MAC ? "Press ⌘C" : "Press Ctrl+C");
+  const failSay = () => (matchMedia("(hover: none)").matches ? "Copy blocked: press and hold the address to copy it" : `Copy blocked: the address is selected, press ${MAC ? "Command" : "Control"}+C`);
+  const writeClip = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
+
+  // Copy button: it says "Copied" for 2 seconds. If copying is blocked, the address is selected and a line
+  // under it says how to copy by hand. A hidden live region tells screen readers either way.
   document.querySelectorAll("[data-copy]").forEach((btn) => {
-    const msg = btn.parentElement.querySelector(".copy-msg");
+    const box = btn.parentElement, msg = box.querySelector(".copy-msg"), hint = box.querySelector(".copy-hint");
     btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy);
-        msg.textContent = "Email copied";
-        btn.classList.add("done");
-      } catch {
-        // No clipboard access: select the address and say which keys copy it, on the button itself.
-        const link = btn.parentElement.querySelector(".mail-link");
-        if (link) getSelection().selectAllChildren(link);
-        const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-        btn.querySelector(".copy-c").textContent = mac ? "Press ⌘C" : "Press Ctrl+C";
-        msg.textContent = `Address selected: press ${mac ? "Command" : "Control"}+C to copy it`;
-        btn.classList.add("fail");
-      }
       clearTimeout(btn._t);
-      btn._t = setTimeout(() => { msg.textContent = ""; btn.classList.remove("done", "fail"); }, btn.classList.contains("fail") ? 5000 : 2000);
+      if (await writeClip(btn.dataset.copy)) {
+        msg.textContent = "Copied"; btn.classList.add("done"); if (hint) hint.textContent = "";
+      } else {
+        const link = box.querySelector(".mail-link");
+        if (link) getSelection().selectAllChildren(link);
+        msg.textContent = failSay(); if (hint) hint.textContent = failLabel();
+      }
+      btn._t = setTimeout(() => { msg.textContent = ""; if (hint) hint.textContent = ""; btn.classList.remove("done"); }, btn.classList.contains("done") ? 2000 : 6000);
     });
   });
 
@@ -232,13 +236,21 @@
   const toastEl = document.createElement("div");
   toastEl.className = "toast"; toastEl.setAttribute("role", "status");
   document.body.append(toastEl);
-  const toast = (text) => {
+  const toast = (text, addr) => {
     const t = toastEl;
-    t.textContent = text; t.classList.add("on");
-    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1800);
+    t.textContent = text; t.classList.toggle("fail", !!addr); t.classList.add("on");
+    if (addr) {
+      // Blocked: the toast carries the address, selected, so the hand-copy hint works wherever the page is.
+      const v = document.createElement("span"); v.className = "toast-v"; v.textContent = addr;
+      t.append(" ", v); getSelection().selectAllChildren(v);
+    }
+    clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on", "fail"), addr ? 6000 : 1800);
   };
-  const copyEmail = async () => {
-    try { await navigator.clipboard.writeText(EMAIL); toast("Email copied"); } catch { toast(EMAIL); }
+  // C key and shell. Returns whether it worked, so the shell never claims a copy that failed.
+  const copyEmail = async (quiet) => {
+    const ok = await writeClip(EMAIL);
+    if (!quiet) { if (ok) toast("Copied"); else toast(failLabel(), EMAIL); }
+    return ok;
   };
 
   // 2. Shell: a tiny terminal in the Proof window.
@@ -275,7 +287,7 @@
       cv: () => line(["my CV: ", { href: "/cv/", text: "heydeep.dev/cv" }]),
       contact: () => line(["email: ", { href: `mailto:${EMAIL}`, text: EMAIL }, "  (type copy to copy it)"]),
       email: () => CMDS.contact(),
-      copy: () => { copyEmail(); line("email copied to your clipboard"); },
+      copy: async () => { line((await copyEmail(true)) ? "Copied" : `${failLabel()}: ${EMAIL}`); },
       github: () => line([{ href: "https://github.com/creedweb3", text: "github.com/creedweb3" }]),
       linkedin: () => line([{ href: "https://www.linkedin.com/in/heydeep-dev/", text: "linkedin.com/in/heydeep-dev" }]),
       sudo: () => line(["nice try. but you can hire me without sudo: ", { href: `mailto:${EMAIL}`, text: EMAIL }]),

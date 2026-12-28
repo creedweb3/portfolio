@@ -62,6 +62,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+/* No one-word last lines in running text (sections can still choose balance for short lines). */
+p, li, dd { text-wrap: pretty; }
 ul, ol { padding: 0; list-style: none; }
 ::selection { background: var(--red); color: var(--red-ink); }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
@@ -147,9 +149,9 @@ ul, ol { padding: 0; list-style: none; }
 }
 
 /* Current section label: a thin vertical tab in the left page margin, so it never sits on content.
-   It is 28px wide and the margin is at least 45px wherever it shows (900px and up). */
+   It is 28px wide. */
 .where {
-  position: fixed; left: max(5px, calc((var(--pad) - 28px) / 2), calc((100% - var(--wrap)) / 2 - 44px)); bottom: 24px; z-index: 40;
+  position: fixed; left: max(5px, calc((var(--pad) - 28px) / 2), calc((100% - var(--wrap)) / 2 - 52px)); bottom: 24px; z-index: 40;
   display: inline-flex; align-items: center; gap: 10px;
   writing-mode: vertical-rl; transform: rotate(180deg);
   padding: 12px 7px; background: rgba(19, 19, 19, .9); color: var(--fg); border: 1px solid var(--line);
@@ -159,7 +161,8 @@ ul, ol { padding: 0; list-style: none; }
 }
 .where.is-hidden, .where.away { opacity: 0; transform: rotate(180deg) translateY(-12px); visibility: hidden; }
 .where-n { color: var(--red); font-weight: 700; }
-@media (max-width: 899px) { .where { display: none; } }
+/* Only where the margin is wide enough to keep it 24px clear of the content (1752px and up). */
+@media (max-width: 1751px) { .where { display: none; } }
 
 /* Hero. Desktop: one screen tall with the tools strip as its last row, content centred between bar and strip.
    Below 1000px it is only as tall as its content. */
@@ -571,16 +574,19 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .contact .label { margin-bottom: 16px; }
 .big { font-weight: 900; font-size: clamp(2.75rem, 7.2vw, 7rem); line-height: .92; letter-spacing: -.05em; white-space: nowrap; }
 .big::after { content: ""; display: inline-block; width: .16em; height: .16em; background: var(--red); margin-left: .06em; }
-.contact-sub { margin-top: 24px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.2rem); max-width: 52ch; }
-.mail { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 32px; }
-.mail-link { font-weight: 900; font-size: clamp(1.4rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -.03em; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: .08em; text-underline-offset: .14em; overflow-wrap: anywhere; transition: color .15s; }
+.contact-sub { margin-top: 24px; color: var(--muted); font-size: var(--t-md); max-width: 52ch; }
+.mail { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 22px; }
+/* 10px above and below make the address a 44px+ target at every width. */
+.mail-link { display: inline-block; padding-block: 10px; font-weight: 900; font-size: clamp(1.4rem, 4.2vw, 3rem); line-height: 1.1; letter-spacing: -.03em; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: .08em; text-underline-offset: .14em; overflow-wrap: anywhere; transition: color .15s; }
 .mail-link:focus-visible { color: var(--red); }
-@media (pointer: coarse) { .mail-link { display: inline-block; padding-block: 10px; } .mail { margin-top: 22px; } }
 /* Copy: both labels share one grid cell, so the button keeps its width when it says "Copied". */
 .copy { display: inline-grid; place-items: center; }
 .copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: .45em; }
-.copy .copy-b, .copy .copy-c, .copy.done .copy-a, .copy.fail .copy-a { visibility: hidden; }
-.copy.done .copy-b, .copy.fail .copy-c { visibility: visible; }
+.copy .copy-b, .copy.done .copy-a { visibility: hidden; }
+.copy.done .copy-b { visibility: visible; }
+/* Shown only when copying is blocked ("Press Ctrl+C" / "Hold to copy"); it sits in the space under the row,
+   so it never moves anything. */
+.copy-hint { position: absolute; left: 0; top: calc(100% + 6px); font: 500 var(--t-xs)/1.3 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--red); }
 .socials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 48px; background: var(--line); border: 1px solid var(--line); }
 .socials li { display: grid; }
 .socials a { display: grid; gap: 8px; padding: 24px; background: var(--panel); text-decoration: none; transition: background .2s, color .2s; }
@@ -605,6 +611,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
   .contact > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: var(--side-gap); align-items: end; }
   .contact .mail { flex-wrap: nowrap; }
   .mail-link { font-size: clamp(2rem, 3.4vw, 3rem); }
+  .contact-sub { font-size: 1.2rem; }
   .contact > .wrap > * { grid-column: 1; }
   .contact .socials { grid-column: 2; grid-row: 1 / span 4; align-self: stretch; grid-template-columns: 1fr; grid-auto-rows: 1fr; margin-top: 0; }
   .socials a { grid-template-columns: 96px minmax(0, 1fr); align-items: center; padding: 28px 28px; }
@@ -644,7 +651,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @media (min-width: 1000px) {
   .nf-main { grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: clamp(48px, 6vw, 112px); }
   .nf-code::before { content: "404"; }
-  .nf-code { display: block; padding-right: .04em; font-weight: 900; font-size: clamp(12rem, 20vw, 22rem); line-height: .74; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px #3a3a3a; user-select: none; }
+  .nf-code { display: block; padding-right: .04em; font-weight: 900; font-size: clamp(12rem, 20vw, 22rem); line-height: .74; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(242, 242, 242, .35); user-select: none; }
 }
 @supports not (-webkit-text-stroke: 1px) { .nf-code { color: var(--grid); } }
 
@@ -844,6 +851,8 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 .keys.away { display: none !important; }
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; translate: -50% 0; padding: 10px 14px; background: var(--fg); color: var(--bg); box-shadow: 3px 3px 0 var(--red); font: 700 var(--t-xs)/1 var(--sans); text-transform: uppercase; letter-spacing: .08em; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .toast.on { opacity: 1; }
+.toast.fail { pointer-events: auto; }
+.toast-v { font-family: var(--mono); text-transform: none; letter-spacing: 0; user-select: all; }
 @media (prefers-reduced-motion: reduce) { .group li, .tl-mark { transition: none; } .tl-mark.hop { animation: none; } }
 
 /* Phones: the About statement reads as a paragraph, not a poster; the facts box fits its lines. */
