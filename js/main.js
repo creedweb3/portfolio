@@ -336,13 +336,18 @@
   const idle = () => `Pick a project, or ${canHover.matches ? "hover" : "tap"} a tool to see where it's used.`;
   let current = "";
   // The visible caption follows the mouse; screen readers only hear what was picked by key, tap or click.
-  const say = (t, speak) => { if (cap && cap.textContent !== t) cap.textContent = t; if (speak && live) { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); } };
+  // The idle hint carries both verbs; CSS shows "hover" or "tap" to match the screen, even if that changes later.
+  const IDLE = `Pick a project, or <span class="h-hover">hover</span><span class="h-touch">tap</span> a tool to see where it's used.`;
+  const say = (t, speak, html) => {
+    if (cap) { if (html) { if (cap.innerHTML !== html) cap.innerHTML = html; } else if (cap.textContent !== t || cap.children.length) cap.textContent = t; }
+    if (speak && live) { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); }
+  };
   const summary = (p) => (p ? `${p} uses ${USED[p].length} of these.` : idle());
   const choose = (p, speak) => {
     current = p;
     projBtns.forEach((b) => { const on = b.dataset.proj === p; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
     tools.forEach((li) => { const on = !!p && USED[p].includes(name(li)); li.classList.toggle("hit", on); li.classList.toggle("dim", !!p && !on); });
-    say(summary(p), speak);
+    say(summary(p), speak, p ? "" : IDLE);
   };
   // On touch screens the answer to a tap shows under that tool's card (CSS shows these lines only there).
   const feet = new Map([...document.querySelectorAll(".stack .group")].map((g) => { const f = document.createElement("p"); f.className = "group-cap"; f.setAttribute("aria-hidden", "true"); g.append(f); return [g, f]; }));
@@ -352,7 +357,7 @@
     if (canHover.matches) say(t, speak); else if (speak && live) { live.textContent = ""; setTimeout(() => { live.textContent = t; }, 30); }
     if (speak) { const f = feet.get(li.closest(".group")); if (f) f.textContent = t; tools.forEach((x) => x.classList.toggle("is-on", x === li)); }
   };
-  if (cap) cap.textContent = idle();
+  say(idle(), false, IDLE);
   // Project buttons are one radio group: Tab lands on the chosen one, arrows move and choose.
   projBtns.forEach((b, i) => {
     b.addEventListener("click", () => { feet.forEach((f) => { f.textContent = ""; }); tools.forEach((x) => x.classList.remove("is-on")); choose(b.dataset.proj, true); });
