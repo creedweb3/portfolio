@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://deep-patel.pages.dev/sitemap.xml
+Sitemap: https://heydeep.dev/sitemap.xml
