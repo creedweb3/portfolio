@@ -168,18 +168,19 @@
     });
   });
 
-  // Copy email.
+  // Copy email: the button itself says "Copied" for 2 seconds; a hidden live region tells screen readers.
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     const msg = btn.parentElement.querySelector(".copy-msg");
     btn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
-        msg.textContent = "Copied";
+        msg.textContent = "Email copied";
+        btn.classList.add("done");
       } catch {
         msg.textContent = "Copy failed: select the address instead";
       }
       clearTimeout(btn._t);
-      btn._t = setTimeout(() => (msg.textContent = ""), 2400);
+      btn._t = setTimeout(() => { msg.textContent = ""; btn.classList.remove("done"); }, 2000);
     });
   });
 
@@ -220,9 +221,12 @@
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const EMAIL = "hello@heydeep.dev";
+  // The toast exists, empty, from the start, so screen readers already know the live region when it first speaks.
+  const toastEl = document.createElement("div");
+  toastEl.className = "toast"; toastEl.setAttribute("role", "status");
+  document.body.append(toastEl);
   const toast = (text) => {
-    let t = document.querySelector(".toast");
-    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+    const t = toastEl;
     t.textContent = text; t.classList.add("on");
     clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 1800);
   };
@@ -395,21 +399,46 @@
 
   // 6. Keyboard shortcuts: J / K jump up / down a section, C copies the email.
   // While a smooth jump is still moving, the next press counts from where it is heading.
+  // They can be switched off from the footer (WCAG 2.1.4); the choice is remembered.
   let aim = -1, aimTimer = 0;
+  let keysOn = true;
+  try { keysOn = localStorage.getItem("keys") !== "off"; } catch {}
   const keys = document.createElement("div");
   keys.className = "keys"; keys.setAttribute("aria-hidden", "true");
   keys.innerHTML = "<kbd>J</kbd> up <kbd>K</kbd> down · <kbd>C</kbd> copy email";
   document.body.append(keys);
-  // The key hint and the section label step aside at the footer, so they never cover its text.
+  // The hint only shows on the home page's first screen (bottom right, level with the hero's last line),
+  // so it never sits on top of content further down. The section label steps aside at the footer.
+  const hero = document.querySelector(".hero");
   const foot = document.querySelector(".foot"), where = document.querySelector(".where");
-  if (foot && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { keys.classList.toggle("away", e.isIntersecting); where?.classList.toggle("away", e.isIntersecting); }).observe(foot);
+  let atFoot = false;
+  const placeKeys = () => {
+    const top = !!hero && scrollY < 40 && hero.getBoundingClientRect().bottom >= innerHeight - 4;
+    keys.classList.toggle("away", !keysOn || atFoot || !top);
+  };
+  if (foot && "IntersectionObserver" in window) new IntersectionObserver(([e]) => { atFoot = e.isIntersecting; placeKeys(); where?.classList.toggle("away", e.isIntersecting); }).observe(foot);
+  let keysQueued = false;
+  addEventListener("scroll", () => { if (!keysQueued) { keysQueued = true; requestAnimationFrame(() => { keysQueued = false; placeKeys(); }); } }, { passive: true });
+  addEventListener("resize", placeKeys);
+  placeKeys();
+  const footEnd = document.querySelector(".foot-end");
+  if (footEnd) {
+    const sw = document.createElement("button");
+    sw.type = "button"; sw.className = "keys-toggle";
+    sw.innerHTML = 'Keyboard shortcuts <b></b><span class="sr"> (J up, K down, C copy email)</span>';
+    const show = () => { sw.setAttribute("aria-pressed", String(keysOn)); sw.querySelector("b").textContent = keysOn ? "on" : "off"; placeKeys(); };
+    sw.addEventListener("click", () => { keysOn = !keysOn; try { localStorage.setItem("keys", keysOn ? "on" : "off"); } catch {} show(); });
+    show();
+    footEnd.prepend(sw);
+  }
   addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
-    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (!keysOn || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable], [role=textbox]")) return;
     const k = e.key.toLowerCase();
     if (k === "c") { copyEmail(); return; }
     if (k !== "j" && k !== "k") return;
     const secs = [...document.querySelectorAll("main > section")];
+    if (!secs.length) return;
     const now = aim >= 0 ? aim : secs.reduce((n, s, i) => (s.getBoundingClientRect().top <= 90 ? i : n), 0);
     aim = Math.max(0, Math.min(secs.length - 1, now + (k === "k" ? 1 : -1)));
     clearTimeout(aimTimer); aimTimer = setTimeout(() => { aim = -1; }, 900);
