@@ -65,19 +65,23 @@ ul, ol { padding: 0; list-style: none; }
 .sq-lg { width: clamp(22px, 2.4vw, 30px); height: clamp(22px, 2.4vw, 30px); }
 
 /* Buttons and links */
-/* One button style everywhere: thin outline, soft red fill on hover. */
+/* Buttons: one shape and size. Square corners, a tight 3px offset shadow that the button
+   lifts off on hover and lands on when pressed. Main actions are red; the rest are outlined. */
 .btn, .nav-toggle {
   display: inline-flex; align-items: center; justify-content: center; gap: .45em;
   min-height: 46px; padding: 0 20px;
-  background: transparent; color: var(--fg);
-  border: 1px solid #4a4a4a;
-  font: 500 .95rem/1 var(--sans); letter-spacing: .01em; text-decoration: none;
-  transition: background-color .2s, border-color .2s, color .2s;
+  background: var(--bg); color: var(--fg);
+  border: 1px solid var(--fg);
+  font: 700 .95rem/1 var(--sans); letter-spacing: .01em; text-decoration: none;
+  box-shadow: 3px 3px 0 var(--red);
+  transition: transform .15s var(--ease), box-shadow .15s var(--ease);
   cursor: pointer;
 }
-.btn:hover, .nav-toggle:hover { background: rgba(255, 59, 78, .12); border-color: var(--red); color: var(--fg); }
-.btn:active, .nav-toggle:active { background: rgba(255, 59, 78, .22); }
-.btn[aria-current="page"] { border-color: var(--red); color: var(--red); }
+.btn:hover, .nav-toggle:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--red); }
+.btn:active, .nav-toggle:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--red); }
+.btn-primary, .nav-toggle { background: var(--red); border-color: var(--red); color: var(--red-ink); box-shadow: 3px 3px 0 var(--fg); }
+.btn-primary:hover, .nav-toggle:hover { box-shadow: 4px 4px 0 var(--fg); }
+.btn-primary:active, .nav-toggle:active { box-shadow: 0 0 0 var(--fg); }
 .btn-sm, .nav-toggle { min-height: 40px; padding: 0 15px; font-size: .875rem; }
 .link { color: var(--fg); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 500; }
 .link:hover { color: var(--red); }
