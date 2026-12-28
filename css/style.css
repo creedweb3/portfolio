@@ -234,11 +234,14 @@ ul, ol { padding: 0; list-style: none; }
 
 /* About */
 .about > *, .term-body > *, .term-cols > * { min-width: 0; }
-/* Desktop: statement left, facts card right, both ending on the same bottom line.
-   Statement size grows steadily with the screen: phone 21-26px, tablet 26-38px, desktop 36-48px. */
-.about { display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 29vw, 420px); gap: clamp(40px, 5vw, 80px); align-items: end; }
+/* Desktop: statement left, facts card in the shared side column (same right column as hero, Experience, Contact),
+   both starting on the same top line. Statement size grows steadily with the screen: phone 21-26px,
+   tablet 26-38px, desktop 36-48px. */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) var(--side, clamp(340px, 34%, 560px)); column-gap: var(--side-gap, clamp(32px, 4vw, 72px)); align-items: start; }
 @media (max-width: 1099px) { .about { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
-.statement { font-weight: 900; font-size: clamp(2.25rem, 3.53vw - 2.8px, 3rem); line-height: 1.24; letter-spacing: -.03em; text-transform: none; }
+.statement { font-weight: 900; font-size: clamp(2.25rem, 3.53vw - 2.8px, 3rem); line-height: 1.24; letter-spacing: -.03em; text-transform: none; text-wrap: pretty; }
+/* A highlight never splits across two lines (except on phones, where the longest one would not fit). */
+@media (min-width: 601px) { .statement mark { white-space: nowrap; } }
 @media (max-width: 1099px) { .statement { font-size: clamp(1.6rem, 2.48vw + 10.7px, 2.4rem); } }
 .statement mark { background: none; color: inherit; }
 /* Highlights: 78% of the line tall so stacked lines never merge into one red block. No negative margin, and every
@@ -582,7 +585,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .term-body { padding: clamp(18px, 3vw, 32px); display: grid; gap: 14px; }
 .live { font: 500 .75rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); text-wrap: balance; }
 .live .dot { display: inline-block; margin-right: 8px; vertical-align: 1px; }
-.cmd { font: 500 .875rem/1.5 var(--mono); color: var(--fg); margin-top: 14px; overflow-wrap: break-word; }
+.cmd { font: 500 .875rem/1.5 var(--mono); color: var(--fg); margin-top: 14px; overflow-wrap: break-word; text-wrap: balance; }
 .cmd span { color: var(--red); margin-right: 6px; }
 /* Stats: one row of five on tablets and up (the lead number gets the wider cell); on phones the lead number
    takes a full row, then two rows of two, so there is never a lone tile. */
@@ -594,19 +597,19 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 @media (max-width: 759px) { .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pstats li:first-child { grid-column: 1 / -1; } }
 /* Heatmap: the SVG scales with its box, so its month labels are sized per width to read at about 11-13px,
    like the rest of the mono text. On narrow screens it scrolls; main.js fades whichever edge has more. */
+.cmd .scroll-hint { display: none; float: right; margin: 0 0 0 12px; color: var(--muted); font-size: .75rem; line-height: 2; }
+.cmd:has(+ .heat-wrap.fade-l) .scroll-hint { display: inline; }
 .heat-wrap { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; }
 .heat-wrap.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
 .heat-wrap.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
 .heat-wrap.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 .heat-wrap:focus-visible { -webkit-mask-image: none; mask-image: none; }
-.heat { display: block; width: 100%; min-width: 480px; height: auto; }
+.heat { display: block; width: 100%; min-width: 660px; height: auto; }
 .heat text { font: 500 6px var(--mono); fill: var(--muted); transition: opacity .2s; }
 .heat text.cut { opacity: 0; }
 @media (max-width: 1499px) { .heat text { font-size: 7.5px; } }
 @media (max-width: 1199px) { .heat text { font-size: 9.5px; } }
 @media (max-width: 959px) { .heat text { font-size: 12px; } }
-@media (max-width: 759px) { .heat text { font-size: 14px; } }
-@media (max-width: 600px) { .heat text { font-size: 16px; } }
 .heat .l0 { fill: #1c1c1c; } .heat .l1 { fill: #5c1a22; } .heat .l2 { fill: #93212f; } .heat .l3 { fill: #c92a3d; } .heat .l4 { fill: var(--red); }
 /* Languages and commits side by side: both are a command, a note and a boxed list. A subgrid shares the rows,
    so the notes, the list tops and the column bottoms all line up (the languages box runs down beside the button). */
@@ -635,7 +638,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .push time { font: 500 .75rem/1 var(--mono); color: var(--muted); }
 /* Phones: the Proof window and the facts card run edge to edge, so their content gets the whole screen width
    and starts on the same line as the section title. */
-@media (max-width: 560px) {
+@media (max-width: 759px) {
   #proof .term, .sysinfo { margin-inline: calc(var(--pad) * -1); border-inline: 0; }
   #proof .term-body { padding-inline: var(--pad); }
   #proof .term-bar, .sysinfo .term-bar { padding-inline: var(--pad); }
@@ -662,27 +665,32 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
 .shell-in input { flex: 1; min-width: 0; min-height: 28px; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; caret-color: var(--red); }
 .shell-in input::placeholder { color: #8a8a8a; }
 /* Touch: a full-size tap target, and 16px text so phones don't zoom in when it gets focus. */
-@media (pointer: coarse) { .shell-in { padding-block: 2px; font-size: 1rem; } .shell-in input { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 759px) { .shell-in { padding-block: 2px; font-size: 1rem; } .shell-in input { min-height: 44px; } }
 
 /* 3. System info card. */
 .sys-body { padding: 18px 20px 20px; font: 500 .875rem/1.5 var(--mono); }
 .sys-host { color: var(--fg); padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #2a2a2a; }
 .sys-host b { color: var(--red); font-weight: 500; }
 .sys { display: grid; gap: 6px; }
-.sys div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+.sys div { display: grid; grid-template-columns: 8ch minmax(0, 1fr); gap: 12px; }
 .sys dt { color: var(--red); }
-.sys dd { color: #d6d6d6; }
+.sys dd { color: #d6d6d6; text-wrap: balance; }
+/* Narrow side column on small desktops: slightly smaller mono so each fact stays on one line. */
+@media (min-width: 1100px) and (max-width: 1279px) { .sys-body { padding: 16px; font-size: .78rem; } .sys div { gap: 10px; } }
+@media (min-width: 1280px) and (max-width: 1439px) { .sys-body { font-size: .8125rem; } }
 .sys-colors { display: flex; gap: 0; margin-top: 16px; }
 .sys-colors i { width: 22px; height: 14px; }
 .sys-colors i:nth-child(1) { background: #1c1c1c; } .sys-colors i:nth-child(2) { background: #5c1a22; } .sys-colors i:nth-child(3) { background: #93212f; }
 .sys-colors i:nth-child(4) { background: #c92a3d; } .sys-colors i:nth-child(5) { background: var(--red); } .sys-colors i:nth-child(6) { background: var(--fg); }
-/* Tablets: the card spans the full column like the statement above it; from 800px its facts sit in two columns
-   (a lone last fact takes the whole row, so no half-empty row). */
+/* Tablets: the card spans the full column like the statement above it; from 800px (where every fact fits on
+   one line) its facts sit in two columns that read top to bottom. */
 @media (min-width: 800px) and (max-width: 1099px) {
-  .sys-body { font-size: .8125rem; }
-  .sys div { grid-template-columns: 76px minmax(0, 1fr); }
-  .sys { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; row-gap: 8px; }
-  .sys div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sys-body { position: relative; font-size: .8125rem; }
+  .sys { grid-template-columns: minmax(0, 39fr) minmax(0, 42fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 24px; row-gap: 8px; }
+  .sys div { gap: 8px; }
+  .sys div:nth-child(n+5) { grid-template-columns: 7ch minmax(0, 1fr); }
+  /* 4 + 3 facts read top to bottom; the colour strip fills the free cell at the bottom right. */
+  .sys-colors { position: absolute; right: 20px; bottom: 23px; margin: 0; }
 }
 
 /* 4. "Used in": terminal-style project tabs light up their tools. The chosen tab is a red button with a white offset shadow. */
@@ -750,6 +758,6 @@ html:not(.js) .js-only, html:not(.js) .shell { display: none; }
   .about { gap: 32px; }
   .sys-body { padding: 16px var(--pad); font-size: .8125rem; }
   .sys { gap: 9px; }
-  .sys div { grid-template-columns: 70px minmax(0, 1fr); gap: 8px; }
+  .sys div { grid-template-columns: 8ch minmax(0, 1fr); gap: 10px; }
 }
 .statement .w { white-space: nowrap; }
