@@ -316,9 +316,10 @@ html:not(.js) .statement mark { background-size: 100% 100%; color: var(--red-ink
 .scene.manual.is-on .onn { opacity: 1; }
 .scene.manual.is-on .rs { color: var(--ok3); border-color: rgba(var(--g), .6); }
 @media (prefers-reduced-motion: reduce) { .scene:not(.manual) .in * { animation: none; } .scene:not(.manual) .cur { opacity: 0; } }
-.scene-cap { margin-top: 12px; font-size: .88rem; color: var(--muted); }
-.scene-cap a { display: inline-block; padding: 4px 0; color: var(--fg); text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; }
-.scene-cap .credit { display: block; margin-top: 6px; font-size: .75rem; color: #6f6f6f; }
+.scene-cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin: 10px 0 0; font: 400 .74rem/1.5 var(--mono); color: var(--muted); }
+.scene-cap a { display: inline-block; padding: 4px 0; color: var(--red); text-decoration: none; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+.scene-cap a:hover { color: var(--fg); }
+.scene-credit { margin: 2px 0 0; font-size: .7rem; color: #5f5f5f; }
 
 .shot { display: block; border: 1px solid var(--line); overflow: hidden; border-radius: 14px; }
 .shot img { display: block; width: 100%; transition: transform .6s var(--ease); }
