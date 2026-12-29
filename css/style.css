@@ -238,11 +238,12 @@ ul, ol { padding: 0; list-style: none; }
 /* Section heads: small tagline, then a big outlined title with a solid red square. */
 .sec-head { margin-bottom: clamp(32px, 4vw, 48px); }
 .sec-head .label { margin-bottom: 16px; }
+/* Outlined words are filled with the page colour, so the background grid never shows through the letters. */
 /* Type scale: the hero name is the top step at every width, then "Let's talk", then section titles.
    nowrap keeps the red square on the word's line; the longest title (EXPERIENCE) fits 320px at the minimum size. */
 .title {
   font-weight: 900; font-size: clamp(2.75rem, 6.8vw, 6.25rem); line-height: .9; letter-spacing: -.04em; text-transform: uppercase;
-  color: transparent; -webkit-text-stroke: 1.5px var(--fg); white-space: nowrap;
+  color: var(--bg); -webkit-text-stroke: 1.5px var(--fg); white-space: nowrap;
 }
 .title::after { content: ""; display: inline-block; width: .14em; height: .14em; background: var(--red); margin-left: .08em; }
 @supports not (-webkit-text-stroke: 1px) { .title { color: var(--fg); } }
@@ -622,7 +623,7 @@ html:not(.js) .statement mark { background-size: 100% 78%; color: var(--red-ink)
 .contact .label { align-self: flex-start; }
 .lt { margin-top: 24px; font-weight: 900; font-size: clamp(4rem, 12vw, 11rem); line-height: .86; letter-spacing: -.05em; text-transform: uppercase; }
 .lt span { display: block; }
-.lt .o { color: transparent; -webkit-text-stroke: clamp(1.5px, .2vw, 2px) var(--fg); }
+.lt .o { color: var(--bg); -webkit-text-stroke: clamp(1.5px, .2vw, 2px) var(--fg); }
 .lt .o::after { content: ""; display: inline-block; width: .14em; height: .14em; background: var(--red); margin-left: .06em; }
 @supports not (-webkit-text-stroke: 1px) { .lt .o { color: var(--fg); } }
 .contact .contact-sub { margin-top: 28px; max-width: 44ch; text-wrap: balance; }
